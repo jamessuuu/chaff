@@ -1,0 +1,9 @@
+{
+  "input": ".mcp.json",
+  "exitCode": 0,
+  "findings": [],
+  "profile": {
+    "residentTokens": 39,
+    "droppedTokens": 0
+  }
+}

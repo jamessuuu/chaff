@@ -7,24 +7,33 @@
  * failure · 3 budget exceeded · 4 usage/config error · 5 internal. Errors
  * print as `chaff: error <CODE> — <msg>`, never a stack trace (§12.5).
  */
+import { appendFile } from "node:fs/promises";
+
 import { Command, CommanderError, Option } from "commander";
 
 import { analyzeSets, type AnalyzeOptions } from "../core/analyze.js";
 import type { FailOn } from "../core/config.js";
 import { ChaffError } from "../core/errors.js";
+import { formatExplain, knownRuleIds } from "../core/report/explain.js";
+import { formatGithub, formatGithubSummary } from "../core/report/github.js";
 import { toCanonicalJson } from "../core/report/json.js";
 import { formatProfile, formatText } from "../core/report/text.js";
 import type { Result } from "../core/result.js";
 import { getRuleOrNull } from "../core/rules/registry.js";
 import { CHAFF_VERSION } from "../core/version.js";
 import { initConfig } from "../node/discovery.js";
+import { applyFixes } from "../node/fixer.js";
 import { loadSets, type LoadSetOptions } from "../node/loader.js";
 
 export interface CliIo {
   stdout: (chunk: string) => void;
   stderr: (chunk: string) => void;
   cwd: string;
+  /** Environment view (main.ts passes process.env). Used for GITHUB_STEP_SUMMARY. */
+  env?: Record<string, string | undefined>;
 }
+
+type Reporter = "text" | "json" | "github";
 
 interface SharedCliOptions {
   config?: string;
@@ -41,6 +50,9 @@ interface AnalyzeCliOptions extends SharedCliOptions {
   failOn?: FailOn;
   only?: string;
   ignore?: string;
+  reporter?: Reporter;
+  fix?: boolean;
+  summary?: boolean;
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -61,7 +73,7 @@ function parseRuleList(flag: string, value: string | undefined): string[] | unde
     if (getRuleOrNull(id) === null) {
       throw new ChaffError(
         "CONFIG_INVALID",
-        `${flag}: unknown rule id "${id}" — run \`chaff explain\` with a valid id, or see the rules catalog`
+        `${flag}: unknown rule id "${id}" — run \`chaff explain <ruleId>\` with one of: ${knownRuleIds().join(", ")}`
       );
     }
   }
@@ -105,7 +117,7 @@ function loaderOptions(io: CliIo, options: SharedCliOptions, paths: string[]): L
  * attributable to the date it was computed against.
  */
 function resolveToday(
-  io: CliIo,
+  io: CliIo | null,
   flag: string | undefined,
   configToday: string | undefined
 ): string {
@@ -117,7 +129,7 @@ function resolveToday(
   }
   if (configToday !== undefined && configToday !== "auto") return configToday;
   const today = systemToday();
-  io.stderr(`chaff: note — date-relative rules use the system date ${today} (pass --today to pin)\n`);
+  io?.stderr(`chaff: note — date-relative rules use the system date ${today} (pass --today to pin)\n`);
   return today;
 }
 
@@ -141,7 +153,61 @@ function addSharedOptions(cmd: Command): Command {
       "--today <date>",
       "pin date-relative behavior + analyzedAt (YYYY-MM-DD) for reproducible output"
     )
-    .option("--json", "emit the schema-versioned Result JSON instead of text");
+    .option("--json", "shorthand for --reporter json");
+}
+
+async function runAnalyze(
+  io: CliIo,
+  paths: string[],
+  options: AnalyzeCliOptions
+): Promise<number> {
+  const loadOpts = loaderOptions(io, options, paths);
+  const { sets, config } = await loadSets(loadOpts);
+  const today = resolveToday(io, options.today, config?.today);
+  const ignore = [...(config?.ignore ?? []), ...(parseRuleList("--ignore", options.ignore) ?? [])];
+  const only = parseRuleList("--only", options.only);
+  const analyzeOpts: AnalyzeOptions = {
+    today,
+    ...(only !== undefined ? { only } : {}),
+    ...(ignore.length > 0 ? { ignore } : {}),
+  };
+
+  let result = analyzeSets(sets, analyzeOpts);
+
+  if (options.fix === true) {
+    // Apply mechanical fixes (span-local, never prose rewrites — SPEC §5),
+    // then re-materialize and re-analyze so the report and the exit code
+    // describe the post-fix state.
+    const outcome = await applyFixes(sets, result);
+    for (const s of outcome.skipped) {
+      io.stderr(`chaff: note — fix skipped (${s.reason}): ${s.ruleId} in ${s.file}\n`);
+    }
+    if (outcome.applied.length > 0) {
+      const files = new Set(outcome.applied.map((a) => a.file)).size;
+      io.stderr(
+        `chaff: fixed ${String(outcome.applied.length)} finding(s) in ${String(files)} file(s)\n`
+      );
+      const reloaded = await loadSets(loadOpts);
+      result = analyzeSets(reloaded.sets, analyzeOpts);
+    }
+  }
+
+  const reporter: Reporter = options.reporter ?? (options.json === true ? "json" : "text");
+  if (reporter === "json") io.stdout(toCanonicalJson(result));
+  else if (reporter === "github") io.stdout(formatGithub(result));
+  else io.stdout(formatText(result));
+
+  if (options.summary === true) {
+    const summaryPath = io.env?.GITHUB_STEP_SUMMARY;
+    if (summaryPath !== undefined && summaryPath !== "") {
+      await appendFile(summaryPath, formatGithubSummary(result), "utf8");
+    } else {
+      io.stderr("chaff: note — --summary set but GITHUB_STEP_SUMMARY is not; summary not written\n");
+    }
+  }
+
+  const failOn: FailOn = options.failOn ?? config?.failOn ?? "enforced";
+  return gate(result, failOn);
 }
 
 export async function runCli(argv: readonly string[], io: CliIo): Promise<number> {
@@ -171,25 +237,15 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
         "all",
       ])
     )
+    .addOption(
+      new Option("--reporter <name>", "output format").choices(["text", "json", "github"])
+    )
     .option("--only <ruleIds>", "run only these rule ids (comma-separated)")
     .option("--ignore <ruleIds>", "suppress these rule ids (comma-separated)")
+    .option("--fix", "apply mechanical fixes (span-local edits only, never prose rewrites)")
+    .option("--summary", "append a job summary to $GITHUB_STEP_SUMMARY")
     .action(async (paths: string[], options: AnalyzeCliOptions) => {
-      const { sets, config } = await loadSets(loaderOptions(io, options, paths));
-      const today = resolveToday(io, options.today, config?.today);
-      const ignore = [
-        ...(config?.ignore ?? []),
-        ...(parseRuleList("--ignore", options.ignore) ?? []),
-      ];
-      const only = parseRuleList("--only", options.only);
-      const analyzeOpts: AnalyzeOptions = {
-        today,
-        ...(only !== undefined ? { only } : {}),
-        ...(ignore.length > 0 ? { ignore } : {}),
-      };
-      const result = analyzeSets(sets, analyzeOpts);
-      io.stdout(options.json === true ? toCanonicalJson(result) : formatText(result));
-      const failOn: FailOn = options.failOn ?? config?.failOn ?? "enforced";
-      exitCode = gate(result, failOn);
+      exitCode = await runAnalyze(io, paths, options);
     });
 
   addSharedOptions(
@@ -200,10 +256,42 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
   ).action(async (paths: string[], options: SharedCliOptions) => {
     const { sets, config } = await loadSets(loaderOptions(io, options, paths));
     const today = resolveTodayQuiet(options.today, config?.today);
-    const result = analyzeSets(sets, { ...(today !== undefined ? { today } : {}) });
+    const result = analyzeSets(sets, {
+      ...(today !== undefined ? { today } : {}),
+      // The profiler reports accounting, not findings (SPEC §5).
+      only: [],
+      ignore: knownRuleIds(),
+    });
     io.stdout(options.json === true ? toCanonicalJson(result) : formatProfile(result));
     exitCode = 0;
   });
+
+  program
+    .command("ci")
+    .description("alias: analyze --reporter=github --fail-on=enforced --summary (SPEC §5)")
+    .action(async () => {
+      exitCode = await runAnalyze(io, [], {
+        reporter: "github",
+        failOn: "enforced",
+        summary: true,
+      });
+    });
+
+  program
+    .command("explain")
+    .description("claim, tier, evidence kind, and fix recipe for a rule — offline, from the registry")
+    .argument("<ruleId>", "rule id (e.g. import.broken-target)")
+    .action((ruleId: string) => {
+      const text = formatExplain(ruleId);
+      if (text === null) {
+        throw new ChaffError(
+          "CONFIG_INVALID",
+          `unknown rule id "${ruleId}" — known rules: ${knownRuleIds().join(", ")}`
+        );
+      }
+      io.stdout(text);
+      exitCode = 0;
+    });
 
   program
     .command("init")

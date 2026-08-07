@@ -13,5 +13,6 @@ const code = await runCli(process.argv.slice(2), {
     process.stderr.write(chunk);
   },
   cwd: process.cwd(),
+  env: process.env,
 });
 process.exit(code);

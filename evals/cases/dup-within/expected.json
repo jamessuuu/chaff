@@ -1,0 +1,24 @@
+{
+  "input": "CLAUDE.md",
+  "exitCode": 0,
+  "findings": [
+    {
+      "ruleId": "duplication.within-file",
+      "tier": "heuristic",
+      "evidence": "unmeasured",
+      "file": "CLAUDE.md",
+      "span": {
+        "startLine": 5,
+        "startCol": 1,
+        "endLine": 8,
+        "endCol": 1,
+        "byteStart": 307,
+        "byteEnd": 623
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 135,
+    "droppedTokens": 0
+  }
+}

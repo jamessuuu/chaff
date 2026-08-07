@@ -1,0 +1,34 @@
+{
+  "tools": [
+    {
+      "name": "read_page",
+      "description": "Read the current page and return its text. `selector` narrows the scope to one element.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "selector": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "click",
+      "description": "Click an element. `selector` is required; set `double_click` for a double click.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "selector": {
+            "type": "string"
+          },
+          "double_click": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "selector"
+        ]
+      }
+    }
+  ]
+}

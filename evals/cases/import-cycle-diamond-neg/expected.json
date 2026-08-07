@@ -1,0 +1,9 @@
+{
+  "input": "CLAUDE.md",
+  "exitCode": 0,
+  "findings": [],
+  "profile": {
+    "residentTokens": 35,
+    "droppedTokens": 0
+  }
+}

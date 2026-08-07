@@ -1,0 +1,11 @@
+{
+  "sets": {
+    "session": {
+      "entries": [
+        {
+          "path": "CLAUDE.md"
+        }
+      ]
+    }
+  }
+}

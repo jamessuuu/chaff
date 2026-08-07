@@ -1,0 +1,23 @@
+{
+  "exitCode": 3,
+  "findings": [
+    {
+      "ruleId": "budget.resident-exceeded",
+      "tier": "enforced",
+      "evidence": "structural",
+      "file": "CLAUDE.md",
+      "span": {
+        "startLine": 1,
+        "startCol": 1,
+        "endLine": 4,
+        "endCol": 1,
+        "byteStart": 0,
+        "byteEnd": 80
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 16,
+    "droppedTokens": 0
+  }
+}

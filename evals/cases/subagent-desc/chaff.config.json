@@ -1,0 +1,11 @@
+{
+  "sets": {
+    "s": {
+      "entries": [
+        {
+          "path": ".claude/agents/reviewer.md"
+        }
+      ]
+    }
+  }
+}

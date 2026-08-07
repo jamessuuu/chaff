@@ -1,0 +1,9 @@
+{
+  "input": "tools.json",
+  "exitCode": 0,
+  "findings": [],
+  "profile": {
+    "residentTokens": 102,
+    "droppedTokens": 0
+  }
+}

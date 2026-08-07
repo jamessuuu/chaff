@@ -1,0 +1,24 @@
+{
+  "input": "CLAUDE.md",
+  "exitCode": 0,
+  "findings": [
+    {
+      "ruleId": "stale.version-pin",
+      "tier": "heuristic",
+      "evidence": "unmeasured",
+      "file": "CLAUDE.md",
+      "span": {
+        "startLine": 3,
+        "startCol": 14,
+        "endLine": 3,
+        "endCol": 21,
+        "byteStart": 20,
+        "byteEnd": 27
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 16,
+    "droppedTokens": 0
+  }
+}

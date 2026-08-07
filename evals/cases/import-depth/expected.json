@@ -1,0 +1,24 @@
+{
+  "input": "CLAUDE.md",
+  "exitCode": 1,
+  "findings": [
+    {
+      "ruleId": "import.depth-exceeded",
+      "tier": "enforced",
+      "evidence": "structural",
+      "file": "h4.md",
+      "span": {
+        "startLine": 1,
+        "startCol": 20,
+        "endLine": 1,
+        "endCol": 26,
+        "byteStart": 19,
+        "byteEnd": 25
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 52,
+    "droppedTokens": 0
+  }
+}

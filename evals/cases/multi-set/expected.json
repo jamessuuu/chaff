@@ -1,0 +1,23 @@
+{
+  "exitCode": 1,
+  "findings": [
+    {
+      "ruleId": "import.broken-target",
+      "tier": "enforced",
+      "evidence": "structural",
+      "file": "broken.md",
+      "span": {
+        "startLine": 3,
+        "startCol": 5,
+        "endLine": 3,
+        "endCol": 20,
+        "byteStart": 14,
+        "byteEnd": 29
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 20,
+    "droppedTokens": 0
+  }
+}

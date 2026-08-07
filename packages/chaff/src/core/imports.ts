@@ -12,8 +12,9 @@
  *    HTML comments is an import (the latter two never reach the model).
  */
 import type { Span } from "./result.js";
-import type { CharRange, ParsedDoc } from "./parse.js";
+import type { ParsedDoc } from "./parse.js";
 import { makeSpan } from "./normalize.js";
+import { maskText } from "./prose.js";
 
 export interface RawImportRef {
   /** The token as written, including the leading `@`. */
@@ -28,18 +29,6 @@ export interface RawImportRef {
 const IMPORT_RE = /(?:^|(?<=\s))@([^\s]+)/gm;
 const TRAILING_PUNCTUATION = /[.,;:!?'")\]}]+$/;
 const PATH_FIRST_CHAR = /^[A-Za-z0-9_~./\\-]/;
-
-/** Replace masked ranges with spaces (newlines kept) so offsets are preserved. */
-function maskText(text: string, ranges: readonly CharRange[]): string {
-  if (ranges.length === 0) return text;
-  const chars = text.split("");
-  for (const range of ranges) {
-    for (let i = range.start; i < range.end && i < chars.length; i++) {
-      if (chars[i] !== "\n") chars[i] = " ";
-    }
-  }
-  return chars.join("");
-}
 
 export function extractImportRefs(
   text: string,

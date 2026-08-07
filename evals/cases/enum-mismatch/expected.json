@@ -1,0 +1,24 @@
+{
+  "input": "CLAUDE.md",
+  "exitCode": 0,
+  "findings": [
+    {
+      "ruleId": "count.enumeration-mismatch",
+      "tier": "heuristic",
+      "evidence": "unmeasured",
+      "file": "CLAUDE.md",
+      "span": {
+        "startLine": 3,
+        "startCol": 1,
+        "endLine": 3,
+        "endCol": 13,
+        "byteStart": 10,
+        "byteEnd": 22
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 23,
+    "droppedTokens": 0
+  }
+}

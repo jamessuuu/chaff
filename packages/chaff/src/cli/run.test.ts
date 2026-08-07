@@ -232,3 +232,94 @@ describe("chaff profile / init / set flags (M2)", () => {
     expect(c.err()).toContain("chaff: note — prompt.md: generic harness");
   });
 });
+
+describe("chaff explain / ci / --fix / reporters (M3)", () => {
+  it("explain renders claim, tier, evidence, and fix from the registry", async () => {
+    const root = await makeRoot();
+    const c = capture(root);
+    expect(await runCli(["explain", "import.broken-target"], c.io)).toBe(0);
+    expect(c.out()).toContain("import.broken-target · enforced · structural · high");
+    expect(c.out()).toContain("CLAIM");
+    expect(c.out()).toContain("RATIONALE");
+    expect(c.out()).toContain("FIX");
+  });
+
+  it("explain is honest about planned measured rules (heuristic until the eval lands)", async () => {
+    const root = await makeRoot();
+    const c = capture(root);
+    expect(await runCli(["explain", "contradiction.superseded-instruction"], c.io)).toBe(0);
+    expect(c.out()).toContain("· heuristic · unmeasured ·");
+    expect(c.out()).toContain("planned measured rule");
+    expect(c.out()).toContain("reports nothing and gates nothing");
+  });
+
+  it("explain with an unknown rule id is exit 4 and lists known ids", async () => {
+    const root = await makeRoot();
+    const c = capture(root);
+    expect(await runCli(["explain", "no.such-rule"], c.io)).toBe(4);
+    expect(c.err()).toContain("known rules:");
+  });
+
+  it("--reporter github emits annotations; heuristics labeled in every line", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "see @docs/missing.md — pinned 2.1.220\n", "utf8");
+    const c = capture(root);
+    const code = await runCli(
+      ["analyze", "CLAUDE.md", "--reporter", "github", "--today", "2026-08-08"],
+      c.io
+    );
+    expect(code).toBe(1);
+    expect(c.out()).toContain("::error file=CLAUDE.md");
+    expect(c.out()).toContain("::notice file=CLAUDE.md");
+    expect(c.out()).toContain("[heuristic · unmeasured]");
+  });
+
+  it("ci is the github+enforced alias and reads the config", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "see @docs/missing.md\n", "utf8");
+    await writeFile(
+      join(root, "chaff.config.json"),
+      `{ "sets": { "s": { "entries": [{ "path": "CLAUDE.md" }] } }, "today": "2026-08-08" }`,
+      "utf8"
+    );
+    const c = capture(root);
+    expect(await runCli(["ci"], c.io)).toBe(1);
+    expect(c.out()).toContain("::error file=CLAUDE.md");
+  });
+
+  it("--fix applies mechanical fixes, re-analyzes, and exits on the post-fix state", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "# T\n\n@docs/gone.md\n\nkeep\n", "utf8");
+    const c = capture(root);
+    const code = await runCli(["analyze", "CLAUDE.md", "--fix", "--today", "2026-08-08"], c.io);
+    expect(code).toBe(0); // the only finding was fixed
+    expect(c.err()).toContain("chaff: fixed 1 finding(s) in 1 file(s)");
+    expect(c.out()).toContain("FINDINGS (0) · clean");
+    expect(await readFile(join(root, "CLAUDE.md"), "utf8")).toBe("# T\n\n\nkeep\n");
+  });
+
+  it("exit 3: budget exceeded is distinct from exit 1 (SPEC §7)", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "a healthy amount of doctrine lives here\n", "utf8");
+    await writeFile(
+      join(root, "chaff.config.json"),
+      `{ "sets": { "s": { "model": "claude-opus-5", "budget": { "residentTokens": 2 }, "entries": [{ "path": "CLAUDE.md" }] } } }`,
+      "utf8"
+    );
+    const c = capture(root);
+    expect(await runCli(["analyze", "--today", "2026-08-08"], c.io)).toBe(3);
+    expect(c.out()).toContain("budget.resident-exceeded");
+  });
+
+  it("budget within limit stays exit 0", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "short\n", "utf8");
+    await writeFile(
+      join(root, "chaff.config.json"),
+      `{ "sets": { "s": { "model": "claude-opus-5", "budget": { "residentTokens": 500 }, "entries": [{ "path": "CLAUDE.md" }] } } }`,
+      "utf8"
+    );
+    const c = capture(root);
+    expect(await runCli(["analyze", "--today", "2026-08-08"], c.io)).toBe(0);
+  });
+});

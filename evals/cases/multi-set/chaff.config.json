@@ -1,0 +1,18 @@
+{
+  "sets": {
+    "alpha": {
+      "entries": [
+        {
+          "path": "clean.md"
+        }
+      ]
+    },
+    "beta": {
+      "entries": [
+        {
+          "path": "broken.md"
+        }
+      ]
+    }
+  }
+}

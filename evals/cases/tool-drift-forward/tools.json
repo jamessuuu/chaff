@@ -1,0 +1,17 @@
+[
+  {
+    "name": "search",
+    "description": "Search the corpus. Use `page_size` to cap results.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ]
+    }
+  }
+]

@@ -1,0 +1,52 @@
+{
+  "input": "CLAUDE.md",
+  "exitCode": 1,
+  "findings": [
+    {
+      "ruleId": "import.broken-target",
+      "tier": "enforced",
+      "evidence": "structural",
+      "file": "CLAUDE.md",
+      "span": {
+        "startLine": 3,
+        "startCol": 10,
+        "endLine": 3,
+        "endCol": 26,
+        "byteStart": 16,
+        "byteEnd": 32
+      }
+    },
+    {
+      "ruleId": "stale.date-reference",
+      "tier": "heuristic",
+      "evidence": "unmeasured",
+      "file": "CLAUDE.md",
+      "span": {
+        "startLine": 5,
+        "startCol": 10,
+        "endLine": 5,
+        "endCol": 20,
+        "byteStart": 43,
+        "byteEnd": 53
+      }
+    },
+    {
+      "ruleId": "stale.version-pin",
+      "tier": "heuristic",
+      "evidence": "unmeasured",
+      "file": "CLAUDE.md",
+      "span": {
+        "startLine": 5,
+        "startCol": 30,
+        "endLine": 5,
+        "endCol": 37,
+        "byteStart": 63,
+        "byteEnd": 70
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 29,
+    "droppedTokens": 0
+  }
+}

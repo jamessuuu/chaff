@@ -1,0 +1,14 @@
+{
+  "sets": {
+    "s": {
+      "entries": [
+        {
+          "path": "CLAUDE.md"
+        },
+        {
+          "path": "AGENTS.md"
+        }
+      ]
+    }
+  }
+}

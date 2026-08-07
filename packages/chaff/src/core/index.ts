@@ -28,6 +28,20 @@ export {
 } from "./result.js";
 export { toCanonicalJson } from "./report/json.js";
 export { formatProfile, formatText } from "./report/text.js";
+export { formatGithub, formatGithubSummary } from "./report/github.js";
+export { formatExplain, knownRuleIds } from "./report/explain.js";
+export {
+  extractSections,
+  jaccard,
+  maskText,
+  shingles,
+  splitSentences,
+  words,
+  type Section,
+} from "./prose.js";
+export { sniffToolDefs, type NormalizedTool, type SniffedToolDefs } from "./tooldefs.js";
+export { STALE_AFTER_DAYS } from "./rules/checks.js";
+export { DUPLICATION_MIN_WORDS, DUPLICATION_THRESHOLD } from "./rules/duplication.js";
 export {
   RULESET_VERSION,
   getRule,

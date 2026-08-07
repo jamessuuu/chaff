@@ -1,0 +1,15 @@
+{
+  "sets": {
+    "session": {
+      "model": "claude-opus-5",
+      "budget": {
+        "residentTokens": 500
+      },
+      "entries": [
+        {
+          "path": "CLAUDE.md"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "sets": {
+    "session": {
+      "entries": [
+        {
+          "path": "memory/MEMORY.md"
+        },
+        {
+          "path": "memory/topic-1.md"
+        },
+        {
+          "path": "memory/topic-2.md"
+        }
+      ]
+    }
+  }
+}

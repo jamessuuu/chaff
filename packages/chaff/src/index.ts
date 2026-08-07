@@ -16,4 +16,5 @@ export {
 export { findConfig, loadConfig, type LoadedConfig } from "./node/config-loader.js";
 export { discoverEntries, initConfig, type DiscoveryResult } from "./node/discovery.js";
 export { parseInstructionsLog, type ParsedInstructionsLog } from "./node/hook-log.js";
+export { applyFixes, type AppliedFix, type FixOutcome } from "./node/fixer.js";
 export { runCli, type CliIo } from "./cli/run.js";

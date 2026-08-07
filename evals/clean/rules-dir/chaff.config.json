@@ -1,0 +1,14 @@
+{
+  "sets": {
+    "session": {
+      "entries": [
+        {
+          "path": "CLAUDE.md"
+        },
+        {
+          "path": ".claude/rules/*.md"
+        }
+      ]
+    }
+  }
+}

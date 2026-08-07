@@ -7,8 +7,9 @@ import { parse as parseYaml } from "yaml";
 
 import { ChaffError } from "./errors.js";
 import { computeMemoryCut, MEMORY_LINE_LIMIT } from "./memory.js";
-import { buildLineIndex, makeSpan } from "./normalize.js";
+import { buildLineIndex, charOffsetAtByte, makeSpan } from "./normalize.js";
 import { parseMarkdown, type CharRange, type ParsedDoc } from "./parse.js";
+import { extractSections, maskText } from "./prose.js";
 import {
   FrontmatterSchema,
   ResultSchema,
@@ -17,9 +18,21 @@ import {
   type Result,
   type SetResult,
 } from "./result.js";
-import { getRule } from "./rules/registry.js";
+import {
+  checkCacheVolatile,
+  checkEnumerationMismatch,
+  checkNarrativeSections,
+  checkSkillDescription,
+  checkStaleDates,
+  checkToolDrift,
+  checkVersionPins,
+  mkFinding,
+  type EntryRuleContext,
+} from "./rules/checks.js";
+import { checkDuplication } from "./rules/duplication.js";
 import { RULESET_VERSION } from "./rules/registry.js";
 import { stripRanges } from "./strip.js";
+import { sniffToolDefs } from "./tooldefs.js";
 import { countRefTokens, REF_TOKENIZER } from "./tokens.js";
 import type { ContextSet, Entry } from "./types.js";
 import { CHAFF_VERSION } from "./version.js";
@@ -28,7 +41,8 @@ export interface AnalyzeOptions {
   /**
    * ISO date (YYYY-MM-DD) pinning date-relative behavior AND `analyzedAt`
    * (as <today>T00:00:00.000Z). Required for byte-identical output across
-   * runs (SPEC §11 determinism eval); without it the system clock is used.
+   * runs (SPEC §11 determinism eval); without it the system clock is used
+   * for analyzedAt and date-relative rules are skipped.
    */
   today?: string;
   /** Run only these rule ids (CLI --only). Validated by the CLI. */
@@ -39,8 +53,6 @@ export interface AnalyzeOptions {
 
 export interface EntryComputation {
   entry: Entry;
-  doc: ParsedDoc | null;
-  lineStarts: readonly number[];
   tokens: number;
   droppedTokens: number;
   descriptionTokens: number;
@@ -88,6 +100,9 @@ function ruleEnabled(ruleId: string, opts: AnalyzeOptions): boolean {
   return true;
 }
 
+/** Kinds whose masked prose the general heuristics scan (resident only). */
+const PROSE_HEURISTIC_KINDS = new Set(["claude-md", "agents-md", "rule-md", "system-prompt"]);
+
 function analyzeOneSet(set: ContextSet, opts: AnalyzeOptions): SetResult {
   // Budget assertions are model-relative (Decision 5): ref-token counts and
   // Claude counts diverge ~30% across tokenizer generations, so a budget
@@ -101,8 +116,8 @@ function analyzeOneSet(set: ContextSet, opts: AnalyzeOptions): SetResult {
 
   const notAnalyzed: { path: string; reason: string }[] = [];
   const entryProfiles: EntryProfile[] = [];
-  const allFindings: Finding[] = [];
   const computations: EntryComputation[] = [];
+  const heuristicContexts: EntryRuleContext[] = [];
 
   let residentTokens = 0;
   let residentFiles = 0;
@@ -117,7 +132,14 @@ function analyzeOneSet(set: ContextSet, opts: AnalyzeOptions): SetResult {
   for (const entry of set.entries) {
     let computation: EntryComputation;
     if (entry.kind === "tool-defs") {
-      computation = analyzeToolDefsEntry(entry, opts, notAnalyzed);
+      const outcome = analyzeToolDefsEntry(entry);
+      if (outcome.skipped !== null) {
+        // SPEC §9: unrecognized JSON is skipped with the sniffer's reason
+        // printed — never guessed, excluded from the score denominator.
+        notAnalyzed.push({ path: entry.path, reason: outcome.skipped });
+        continue;
+      }
+      computation = outcome.computation;
     } else {
       const doc = parseMarkdown(entry.text);
       const frontmatterProblem = validateFrontmatter(doc);
@@ -127,10 +149,11 @@ function analyzeOneSet(set: ContextSet, opts: AnalyzeOptions): SetResult {
         notAnalyzed.push({ path: entry.path, reason: frontmatterProblem });
         continue;
       }
-      computation = analyzeEntry(entry, doc, opts);
+      const { computation: c, ctx } = analyzeMarkdownEntry(entry, doc, opts);
+      computation = c;
+      if (ctx !== null) heuristicContexts.push(ctx);
     }
     computations.push(computation);
-    allFindings.push(...computation.findings);
 
     if (entry.external === true) {
       externalTokens += computation.tokens;
@@ -166,6 +189,23 @@ function analyzeOneSet(set: ContextSet, opts: AnalyzeOptions): SetResult {
 
   residentTokens += descriptionTokens;
 
+  // Set-level rules: duplication across co-loading resident prose, then the
+  // budget assertion over the final resident total.
+  const duplicationFindings = checkDuplication(heuristicContexts);
+  attachToComputations(duplicationFindings, computations);
+
+  if (set.budget?.residentTokens !== undefined && residentTokens > set.budget.residentTokens) {
+    const budgetFinding = buildBudgetFinding(set, computations, residentTokens, set.budget.residentTokens);
+    if (budgetFinding !== null) attachToComputations([budgetFinding], computations);
+  }
+
+  // --only / --ignore filtering happens centrally, BEFORE scoring, so a
+  // suppressed rule contributes nothing to chaff% or UNVERIFIED.
+  for (const c of computations) {
+    c.findings = c.findings.filter((f) => ruleEnabled(f.ruleId, opts));
+  }
+
+  const allFindings = computations.flatMap((c) => c.findings);
   // Deterministic order: file, then position, then rule id (ordinal compare).
   allFindings.sort(
     (a, b) =>
@@ -196,6 +236,40 @@ function analyzeOneSet(set: ContextSet, opts: AnalyzeOptions): SetResult {
   };
 }
 
+/** Route set-level findings to their entry's computation (for span-token accounting). */
+function attachToComputations(findings: readonly Finding[], computations: EntryComputation[]): void {
+  for (const f of findings) {
+    const c = computations.find((x) => x.entry.path === f.file);
+    if (c !== undefined) c.findings.push(f);
+  }
+}
+
+function buildBudgetFinding(
+  set: ContextSet,
+  computations: readonly EntryComputation[],
+  residentTokens: number,
+  budget: number
+): Finding | null {
+  // Anchor on the largest resident contributor — the file whose diet moves
+  // the number most. Ties break lexicographically (determinism).
+  const residents = computations.filter(
+    (c) => c.entry.load === "resident" && c.entry.external !== true
+  );
+  const anchor = [...residents].sort(
+    (a, b) => b.tokens - a.tokens || compareStrings(a.entry.path, b.entry.path)
+  )[0];
+  if (anchor === undefined) return null;
+  const lineStarts = buildLineIndex(anchor.entry.text);
+  const over = residentTokens - budget;
+  return mkFinding(
+    "budget.resident-exceeded",
+    anchor.entry,
+    makeSpan(anchor.entry.text, lineStarts, 0, anchor.entry.text.length),
+    `set "${set.id}": resident total ${String(residentTokens)} ref tok (${REF_TOKENIZER}) exceeds the ${String(budget)}-token budget for ${set.model ?? "?"} by ${String(over)} — largest resident contributor anchored here`,
+    over
+  );
+}
+
 function validateFrontmatter(doc: ParsedDoc): string | null {
   if (doc.frontmatter === null) return null;
   let parsed: unknown;
@@ -221,43 +295,61 @@ function countLines(text: string): number {
 
 /**
  * Tool-defs entries are opaque JSON text for accounting purposes: every
- * byte is sent with the request, nothing is stripped. Shape sniffing and
- * the tool rules run over the parsed JSON (M3, SPEC §3/§6).
+ * byte is sent with the request, nothing is stripped. The shape sniffer
+ * (SPEC §3) decides whether the tool rules can run; unrecognized shapes
+ * are skipped with the reason.
  */
 function analyzeToolDefsEntry(
-  entry: Entry,
-  opts: AnalyzeOptions,
-  notAnalyzed: { path: string; reason: string }[]
-): EntryComputation {
-  const computation: EntryComputation = {
-    entry,
-    doc: null,
-    lineStarts: buildLineIndex(entry.text),
-    tokens: countRefTokens(entry.text),
-    droppedTokens: 0,
-    descriptionTokens: 0,
-    commentTokens: 0,
-    lines: countLines(entry.text),
-    residentRanges: [{ start: 0, end: entry.text.length }],
-    findings: [],
+  entry: Entry
+): { computation: EntryComputation; skipped: null } | { computation: null; skipped: string } {
+  const sniffed = sniffToolDefs(entry.text);
+  if (sniffed.shape === "invalid-json" || sniffed.shape === "unrecognized") {
+    return { computation: null, skipped: sniffed.reason };
+  }
+  const lineStarts = buildLineIndex(entry.text);
+  const findings =
+    sniffed.shape === "mcp-servers" ? [] : checkToolDrift(entry, lineStarts, sniffed.tools);
+  return {
+    computation: {
+      entry,
+      tokens: countRefTokens(entry.text),
+      droppedTokens: 0,
+      descriptionTokens: 0,
+      commentTokens: 0,
+      lines: countLines(entry.text),
+      residentRanges: [{ start: 0, end: entry.text.length }],
+      findings,
+    },
+    skipped: null,
   };
-  runToolDefRules(computation, opts, notAnalyzed);
-  return computation;
 }
 
-function analyzeEntry(entry: Entry, doc: ParsedDoc, opts: AnalyzeOptions): EntryComputation {
+function analyzeMarkdownEntry(
+  entry: Entry,
+  doc: ParsedDoc,
+  opts: AnalyzeOptions
+): { computation: EntryComputation; ctx: EntryRuleContext | null } {
   const lineStarts = buildLineIndex(entry.text);
   const findings: Finding[] = [];
 
   let tokens: number;
   let dropped = 0;
   let residentRanges: CharRange[];
-  let descriptionTokens = 0;
+  let entryDescriptionTokens = 0;
 
   const commentTokens = doc.blockHtmlComments.reduce(
     (sum, r) => sum + countRefTokens(entry.text.slice(r.start, r.end)),
     0
   );
+
+  const ctx: EntryRuleContext = {
+    entry,
+    doc,
+    lineStarts,
+    prose: maskText(entry.text, doc.importMask),
+    sections: extractSections(entry.text, doc),
+    today: opts.today,
+  };
 
   if (entry.kind === "memory-index") {
     // SPEC §2 Decision 2: frontmatter/HTML comments are stripped before the
@@ -266,23 +358,18 @@ function analyzeEntry(entry: Entry, doc: ParsedDoc, opts: AnalyzeOptions): Entry
     tokens = countRefTokens(cut.kept);
     dropped = countRefTokens(cut.dropped);
     residentRanges = clipRanges(cut.stripped.segments, cut.cutOriginalOffset);
-    if (cut.dropped.length > 0 && cut.reason !== null && ruleEnabled("memory.index-over-read-limit", opts)) {
-      const rule = getRule("memory.index-over-read-limit");
+    if (cut.dropped.length > 0 && cut.reason !== null) {
       const limitHit =
         cut.reason === "lines" ? `${String(MEMORY_LINE_LIMIT)}-line limit` : "25 KB limit";
-      findings.push({
-        ruleId: rule.id,
-        tier: rule.tier,
-        evidence: rule.evidence,
-        severity: rule.severity,
-        message:
-          `content past the documented read limit (${limitHit} hit first) is dropped on load — ` +
-          `${String(dropped)} ref tok (${REF_TOKENIZER}) never reach the model`,
-        file: entry.path,
-        span: makeSpan(entry.text, lineStarts, cut.cutOriginalOffset, entry.text.length),
-        load: entry.load,
-        tokens: { count: dropped, tokenizer: REF_TOKENIZER },
-      });
+      findings.push(
+        mkFinding(
+          "memory.index-over-read-limit",
+          entry,
+          makeSpan(entry.text, lineStarts, cut.cutOriginalOffset, entry.text.length),
+          `content past the documented read limit (${limitHit} hit first) is dropped on load — ${String(dropped)} ref tok (${REF_TOKENIZER}) never reach the model`,
+          dropped
+        )
+      );
     }
   } else if (entry.kind === "skill" || entry.kind === "subagent") {
     // Decision 1: the body loads on demand; the frontmatter `description`
@@ -293,7 +380,9 @@ function analyzeEntry(entry: Entry, doc: ParsedDoc, opts: AnalyzeOptions): Entry
     const stripped = stripRanges(entry.text, remove);
     tokens = countRefTokens(stripped.text);
     residentRanges = stripped.segments;
-    descriptionTokens = countRefTokens(extractDescription(doc));
+    const description = extractDescription(doc);
+    entryDescriptionTokens = countRefTokens(description);
+    findings.push(...checkSkillDescription(ctx, description));
   } else {
     // SPEC §2 Decision 2: block-level HTML comments are stripped before
     // injection, so they are excluded from resident counts.
@@ -303,38 +392,67 @@ function analyzeEntry(entry: Entry, doc: ParsedDoc, opts: AnalyzeOptions): Entry
   }
 
   for (const ref of entry.imports ?? []) {
-    const refTokens = {
-      count: countRefTokens(entry.text.slice(ref.charStart, ref.charEnd)),
-      tokenizer: REF_TOKENIZER,
-    };
-    if (!ref.exists && ruleEnabled("import.broken-target", opts)) {
-      const rule = getRule("import.broken-target");
-      findings.push({
-        ruleId: rule.id,
-        tier: rule.tier,
-        evidence: rule.evidence,
-        severity: rule.severity,
-        message: `${ref.raw} — import target not found: ${ref.resolved}`,
-        file: entry.path,
-        span: ref.span,
-        load: entry.load,
-        tokens: refTokens,
-        fix: buildImportRemovalFix(entry, ref.charStart, ref.charEnd, lineStarts),
-      });
+    const refTokens = countRefTokens(entry.text.slice(ref.charStart, ref.charEnd));
+    if (!ref.exists) {
+      findings.push(
+        mkFinding(
+          "import.broken-target",
+          entry,
+          ref.span,
+          `${ref.raw} — import target not found: ${ref.resolved}`,
+          refTokens,
+          buildImportRemovalFix(entry, ref.charStart, ref.charEnd, lineStarts)
+        )
+      );
+    } else if (ref.cycle) {
+      findings.push(
+        mkFinding(
+          "import.cycle",
+          entry,
+          ref.span,
+          `${ref.raw} — import cycle back to ${ref.resolved}; broken at first repeat, each file counted once`,
+          refTokens,
+          buildImportRemovalFix(entry, ref.charStart, ref.charEnd, lineStarts)
+        )
+      );
+    } else if (ref.depthExceeded) {
+      findings.push(
+        mkFinding(
+          "import.depth-exceeded",
+          entry,
+          ref.span,
+          `${ref.raw} — more than four hops from the declared file (documented maximum); ${ref.resolved} silently never loads`,
+          refTokens
+        )
+      );
     }
   }
 
+  // General prose heuristics: resident, non-external instruction prose.
+  const heuristicEligible =
+    entry.load === "resident" &&
+    entry.external !== true &&
+    PROSE_HEURISTIC_KINDS.has(entry.kind);
+  if (heuristicEligible) {
+    findings.push(...checkStaleDates(ctx));
+    findings.push(...checkVersionPins(ctx));
+    findings.push(...checkEnumerationMismatch(ctx));
+    findings.push(...checkCacheVolatile(ctx));
+    findings.push(...checkNarrativeSections(ctx));
+  }
+
   return {
-    entry,
-    doc,
-    lineStarts,
-    tokens,
-    droppedTokens: dropped,
-    descriptionTokens,
-    commentTokens,
-    lines: countLines(entry.text),
-    residentRanges,
-    findings,
+    computation: {
+      entry,
+      tokens,
+      droppedTokens: dropped,
+      descriptionTokens: entryDescriptionTokens,
+      commentTokens,
+      lines: countLines(entry.text),
+      residentRanges,
+      findings,
+    },
+    ctx: heuristicEligible ? ctx : null,
   };
 }
 
@@ -354,10 +472,10 @@ export function extractDescription(doc: ParsedDoc): string {
 }
 
 /**
- * Mechanical --fix recipe for a dead import (SPEC §5): span-local removal.
- * If deleting the token leaves the line whitespace-only, the fix removes
- * the whole line (including its newline); otherwise just the token. Never
- * a prose rewrite.
+ * Mechanical --fix recipe for a dead or cyclic import (SPEC §5): span-local
+ * removal. If deleting the token leaves the line whitespace-only, the fix
+ * removes the whole line (including its newline); otherwise just the token.
+ * Never a prose rewrite.
  */
 export function buildImportRemovalFix(
   entry: Entry,
@@ -420,28 +538,10 @@ function findingCharRange(c: EntryComputation, f: Finding): CharRange | null {
   // Spans were built from char offsets over the same normalized text, so
   // reverse-map deterministically rather than threading rule-specific state.
   const text = c.entry.text;
-  const start = charOffsetForByte(text, f.span.byteStart);
-  const end = charOffsetForByte(text, f.span.byteEnd);
+  const start = charOffsetAtByte(text, f.span.byteStart);
+  const end = charOffsetAtByte(text, f.span.byteEnd);
   if (start === null || end === null) return null;
   return { start, end };
-}
-
-const encoder = new TextEncoder();
-
-function charOffsetForByte(text: string, byteOffset: number): number | null {
-  // Deterministic linear scan; fine at context-file sizes (≤5 MB set cap).
-  let bytes = 0;
-  if (byteOffset === 0) return 0;
-  for (let i = 0; i < text.length; i++) {
-    const code = text.codePointAt(i);
-    if (code === undefined) return null;
-    const char = String.fromCodePoint(code);
-    bytes += encoder.encode(char).length;
-    i += char.length - 1;
-    if (bytes === byteOffset) return i + 1;
-    if (bytes > byteOffset) return null;
-  }
-  return bytes === byteOffset ? text.length : null;
 }
 
 function mergeRanges(ranges: readonly CharRange[]): CharRange[] {
@@ -478,19 +578,4 @@ function clipRanges(ranges: readonly CharRange[], limit: number): CharRange[] {
 
 function compareStrings(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
-}
-
-/**
- * Tool-def shape sniffing + rules land at M3 (SPEC §3/§6). At M2 a
- * tool-defs entry is accounted but produces no findings; unrecognized
- * shapes are reported once the sniffer exists.
- */
-function runToolDefRules(
-  computation: EntryComputation,
-  opts: AnalyzeOptions,
-  notAnalyzed: { path: string; reason: string }[]
-): void {
-  void computation;
-  void opts;
-  void notAnalyzed;
 }

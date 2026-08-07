@@ -1,0 +1,23 @@
+{
+  "exitCode": 0,
+  "findings": [
+    {
+      "ruleId": "duplication.cross-file",
+      "tier": "heuristic",
+      "evidence": "unmeasured",
+      "file": "CLAUDE.md",
+      "span": {
+        "startLine": 1,
+        "startCol": 1,
+        "endLine": 4,
+        "endCol": 1,
+        "byteStart": 0,
+        "byteEnd": 306
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 132,
+    "droppedTokens": 0
+  }
+}

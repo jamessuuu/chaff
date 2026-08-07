@@ -1,0 +1,12 @@
+{
+  "agents-md": {},
+  "anthropic-tools": {},
+  "mcp-tools": {},
+  "memory": {},
+  "monorepo": {},
+  "openai-tools": {},
+  "rules-dir": {},
+  "skill": {},
+  "small-claude-md": {},
+  "subagent": {}
+}

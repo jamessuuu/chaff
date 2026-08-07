@@ -1,0 +1,24 @@
+{
+  "input": "CLAUDE.md",
+  "exitCode": 0,
+  "findings": [
+    {
+      "ruleId": "stale.date-reference",
+      "tier": "heuristic",
+      "evidence": "unmeasured",
+      "file": "CLAUDE.md",
+      "span": {
+        "startLine": 3,
+        "startCol": 22,
+        "endLine": 3,
+        "endCol": 32,
+        "byteStart": 30,
+        "byteEnd": 40
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 16,
+    "droppedTokens": 0
+  }
+}

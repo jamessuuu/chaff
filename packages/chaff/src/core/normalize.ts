@@ -27,6 +27,26 @@ export function byteOffsetAt(text: string, charOffset: number): number {
   return encoder.encode(text.slice(0, charOffset)).length;
 }
 
+/**
+ * Char (UTF-16 code unit) offset for a UTF-8 byte offset into the same
+ * normalized text; null when the byte offset does not land on a char
+ * boundary. Deterministic linear scan; fine at context-file sizes.
+ */
+export function charOffsetAtByte(text: string, byteOffset: number): number | null {
+  let bytes = 0;
+  if (byteOffset === 0) return 0;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.codePointAt(i);
+    if (code === undefined) return null;
+    const char = String.fromCodePoint(code);
+    bytes += encoder.encode(char).length;
+    i += char.length - 1;
+    if (bytes === byteOffset) return i + 1;
+    if (bytes > byteOffset) return null;
+  }
+  return bytes === byteOffset ? text.length : null;
+}
+
 /** Char offsets at which each line starts. Line n (1-based) starts at index n-1. */
 export function buildLineIndex(text: string): number[] {
   const starts = [0];

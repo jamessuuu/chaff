@@ -1,0 +1,24 @@
+{
+  "input": "MEMORY.md",
+  "exitCode": 1,
+  "findings": [
+    {
+      "ruleId": "memory.index-over-read-limit",
+      "tier": "enforced",
+      "evidence": "structural",
+      "file": "MEMORY.md",
+      "span": {
+        "startLine": 129,
+        "startCol": 1,
+        "endLine": 141,
+        "endCol": 1,
+        "byteStart": 25600,
+        "byteEnd": 28000
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 5376,
+    "droppedTokens": 504
+  }
+}

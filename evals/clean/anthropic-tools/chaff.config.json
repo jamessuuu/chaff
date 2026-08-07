@@ -1,0 +1,12 @@
+{
+  "sets": {
+    "session": {
+      "entries": [
+        {
+          "path": "tools.json",
+          "kind": "tool-defs"
+        }
+      ]
+    }
+  }
+}

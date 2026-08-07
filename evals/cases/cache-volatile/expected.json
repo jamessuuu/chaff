@@ -1,0 +1,24 @@
+{
+  "input": "CLAUDE.md",
+  "exitCode": 0,
+  "findings": [
+    {
+      "ruleId": "cache.volatile-before-static",
+      "tier": "heuristic",
+      "evidence": "unmeasured",
+      "file": "CLAUDE.md",
+      "span": {
+        "startLine": 1,
+        "startCol": 1,
+        "endLine": 5,
+        "endCol": 1,
+        "byteStart": 0,
+        "byteEnd": 80
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 631,
+    "droppedTokens": 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "harness": "claude-code",
+  "sets": {
+    "session": {
+      "entries": [
+        { "path": "CLAUDE.md" },
+        { "path": ".claude/rules/style.md" },
+        { "path": "docs/api.md", "load": "on-demand" }
+      ]
+    }
+  }
+}

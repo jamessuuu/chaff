@@ -1,0 +1,18 @@
+{
+  "sets": {
+    "session": {
+      "entries": [
+        {
+          "path": "CLAUDE.md"
+        },
+        {
+          "path": "packages/web/CLAUDE.md"
+        },
+        {
+          "path": ".mcp.json",
+          "kind": "tool-defs"
+        }
+      ]
+    }
+  }
+}

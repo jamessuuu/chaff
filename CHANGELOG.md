@@ -6,6 +6,33 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: se
 ## [Unreleased]
 
 ### Added
+- M3: full v1 rule engine (ruleset v2). Four new structural rules —
+  `import.cycle`, `import.depth-exceeded`, `tool.schema-description-drift`
+  (backtick-identifier matching contract, false negatives preferred over
+  false positives), `budget.resident-exceeded` (exit 3, distinct from
+  exit 1) — and all eight heuristics, labeled `unmeasured` in every
+  reporter line and excluded from the chaff score:
+  `duplication.cross-file` / `duplication.within-file` (normalized 5-gram
+  shingles, Jaccard ≥ 0.8 over heading sections), `stale.date-reference`
+  (--today-relative, 180 days), `stale.version-pin`,
+  `count.enumeration-mismatch`, `cache.volatile-before-static`,
+  `skill.description-not-routing-shaped`, `structure.narrative-section`.
+  The three planned measured rules ship as registry placeholders
+  (`plannedMeasured: true`, tier heuristic) so `chaff explain` is honest
+  until the M5 evals land. Tool-def shape sniffers (Anthropic / MCP
+  tools-list / OpenAI / .mcp.json — unrecognized JSON skipped with the
+  printed reason). `chaff explain <ruleId>` from the single registry;
+  github reporter (annotations + job summary via GITHUB_STEP_SUMMARY) and
+  the `chaff ci` alias; `--fix` applying mechanical span-local edits only
+  (dead/cyclic import removal) with BOM/CRLF-preserving offset mapping,
+  then re-analyzing so the exit code describes the post-fix state.
+  UNVERIFIED line in the text reporter (heuristic-flagged resident tokens,
+  deduplicated, excluded from the score). Evals: golden set grown to 43
+  exact-match cases covering every implemented rule plus a near-miss
+  negative each; false-positive suite of 10 clean real-shaped sets with
+  zero enforced findings and snapshotted heuristic counts; determinism
+  eval (CRLF/BOM, entry-order shuffle, path-separator variants →
+  byte-identical Result, plus a committed cross-OS pin).
 - M2: context sets + profiler. Multi-entry `ContextSet` materialization from
   `chaff.config.json` (Zod-parsed, unknown keys rejected, no executable
   code; `.mjs`/`.ts` accepted via dynamic import for `defineConfig()`);

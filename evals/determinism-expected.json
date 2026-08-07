@@ -1,0 +1,172 @@
+{
+  "formatVersion": 1,
+  "chaffVersion": "0.1.0-alpha.0",
+  "rulesetVersion": 2,
+  "tokenizer": "o200k_base",
+  "calibration": null,
+  "pricingManifest": null,
+  "analyzedAt": "2026-08-08T00:00:00.000Z",
+  "sets": [
+    {
+      "id": "session",
+      "profile": {
+        "tokenizer": "o200k_base",
+        "resident": {
+          "tokens": 71,
+          "files": 3
+        },
+        "onDemand": {
+          "tokens": 9,
+          "files": 1
+        },
+        "dropped": {
+          "tokens": 0
+        },
+        "external": {
+          "tokens": 0,
+          "files": 0
+        },
+        "descriptions": {
+          "tokens": 0,
+          "count": 0
+        },
+        "entries": [
+          {
+            "path": ".claude/rules/style.md",
+            "kind": "rule-md",
+            "load": "resident",
+            "origin": "config",
+            "tokens": 9,
+            "droppedTokens": 0,
+            "descriptionTokens": 0,
+            "commentTokens": 0,
+            "lines": 1,
+            "external": false
+          },
+          {
+            "path": "CLAUDE.md",
+            "kind": "claude-md",
+            "load": "resident",
+            "origin": "config",
+            "tokens": 54,
+            "droppedTokens": 0,
+            "descriptionTokens": 0,
+            "commentTokens": 0,
+            "lines": 8,
+            "external": false
+          },
+          {
+            "path": "docs/standards.md",
+            "kind": "claude-md",
+            "load": "resident",
+            "origin": "import",
+            "tokens": 8,
+            "droppedTokens": 0,
+            "descriptionTokens": 0,
+            "commentTokens": 0,
+            "lines": 3,
+            "external": false,
+            "importedBy": "CLAUDE.md"
+          },
+          {
+            "path": "docs/api.md",
+            "kind": "claude-md",
+            "load": "on-demand",
+            "origin": "config",
+            "tokens": 9,
+            "droppedTokens": 0,
+            "descriptionTokens": 0,
+            "commentTokens": 0,
+            "lines": 3,
+            "external": false
+          }
+        ]
+      },
+      "findings": [
+        {
+          "ruleId": "import.broken-target",
+          "tier": "enforced",
+          "evidence": "structural",
+          "severity": "high",
+          "message": "@docs/absent.md — import target not found: docs/absent.md",
+          "file": "CLAUDE.md",
+          "span": {
+            "startLine": 4,
+            "startCol": 10,
+            "endLine": 4,
+            "endCol": 25,
+            "byteStart": 59,
+            "byteEnd": 74
+          },
+          "load": "resident",
+          "tokens": {
+            "count": 6,
+            "tokenizer": "o200k_base"
+          },
+          "fix": {
+            "mechanical": true,
+            "description": "remove the dead import token",
+            "patch": "",
+            "span": {
+              "startLine": 4,
+              "startCol": 10,
+              "endLine": 4,
+              "endCol": 25,
+              "byteStart": 59,
+              "byteEnd": 74
+            }
+          }
+        },
+        {
+          "ruleId": "stale.date-reference",
+          "tier": "heuristic",
+          "evidence": "unmeasured",
+          "severity": "low",
+          "message": "dated reference \"2025-01-15\" is 570 days old (staleAfterDays 180, today 2026-08-08) — verify it is still true, then refresh or delete the date",
+          "file": "CLAUDE.md",
+          "span": {
+            "startLine": 6,
+            "startCol": 15,
+            "endLine": 6,
+            "endCol": 25,
+            "byteStart": 90,
+            "byteEnd": 100
+          },
+          "load": "resident",
+          "tokens": {
+            "count": 6,
+            "tokenizer": "o200k_base"
+          }
+        },
+        {
+          "ruleId": "stale.version-pin",
+          "tier": "heuristic",
+          "evidence": "unmeasured",
+          "severity": "low",
+          "message": "pinned version \"2.1.220\" in prose — build/version pins go stale silently; state the behavior or move the pin into tool-owned config",
+          "file": "CLAUDE.md",
+          "span": {
+            "startLine": 6,
+            "startCol": 40,
+            "endLine": 6,
+            "endCol": 47,
+            "byteStart": 115,
+            "byteEnd": 122
+          },
+          "load": "resident",
+          "tokens": {
+            "count": 5,
+            "tokenizer": "o200k_base"
+          }
+        }
+      ],
+      "score": {
+        "residentTokens": 71,
+        "chaffTokens": 6,
+        "chaffPct": 8.5,
+        "unverifiedTokens": 11
+      },
+      "notAnalyzed": []
+    }
+  ]
+}

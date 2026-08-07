@@ -1,0 +1,9 @@
+{
+  "input": "weird.json",
+  "exitCode": 0,
+  "findings": [],
+  "profile": {
+    "residentTokens": 0,
+    "droppedTokens": 0
+  }
+}

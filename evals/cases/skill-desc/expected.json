@@ -1,0 +1,24 @@
+{
+  "input": "SKILL.md",
+  "exitCode": 0,
+  "findings": [
+    {
+      "ruleId": "skill.description-not-routing-shaped",
+      "tier": "heuristic",
+      "evidence": "unmeasured",
+      "file": "SKILL.md",
+      "span": {
+        "startLine": 3,
+        "startCol": 1,
+        "endLine": 3,
+        "endCol": 61,
+        "byteStart": 16,
+        "byteEnd": 76
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 8,
+    "droppedTokens": 0
+  }
+}

@@ -1,0 +1,21 @@
+[
+  {
+    "name": "search",
+    "description": "Search the corpus. `query` is the text to match.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "corpus_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query",
+        "corpus_id"
+      ]
+    }
+  }
+]

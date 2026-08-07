@@ -1,0 +1,9 @@
+{
+  "cwd": "set",
+  "exitCode": 0,
+  "findings": [],
+  "profile": {
+    "residentTokens": 12,
+    "droppedTokens": 0
+  }
+}

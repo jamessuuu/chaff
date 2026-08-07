@@ -1,0 +1,9 @@
+{
+  "input": "MEMORY.md",
+  "exitCode": 0,
+  "findings": [],
+  "profile": {
+    "residentTokens": 1050,
+    "droppedTokens": 0
+  }
+}

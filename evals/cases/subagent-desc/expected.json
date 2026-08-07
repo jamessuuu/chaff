@@ -1,0 +1,23 @@
+{
+  "exitCode": 0,
+  "findings": [
+    {
+      "ruleId": "skill.description-not-routing-shaped",
+      "tier": "heuristic",
+      "evidence": "unmeasured",
+      "file": ".claude/agents/reviewer.md",
+      "span": {
+        "startLine": 3,
+        "startCol": 1,
+        "endLine": 3,
+        "endCol": 53,
+        "byteStart": 19,
+        "byteEnd": 71
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 7,
+    "droppedTokens": 0
+  }
+}

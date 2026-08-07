@@ -1,0 +1,24 @@
+{
+  "input": "CLAUDE.md",
+  "exitCode": 0,
+  "findings": [
+    {
+      "ruleId": "structure.narrative-section",
+      "tier": "heuristic",
+      "evidence": "unmeasured",
+      "file": "CLAUDE.md",
+      "span": {
+        "startLine": 1,
+        "startCol": 1,
+        "endLine": 4,
+        "endCol": 1,
+        "byteStart": 0,
+        "byteEnd": 300
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 59,
+    "droppedTokens": 0
+  }
+}

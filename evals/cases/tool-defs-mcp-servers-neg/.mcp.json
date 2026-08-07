@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "search": {
+      "command": "npx",
+      "args": [
+        "search-mcp"
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+[
+  {
+    "name": "get_weather",
+    "description": "Get current weather for a location. `location` takes a city name; `unit` picks the scale.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "location": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "celsius",
+            "fahrenheit"
+          ]
+        }
+      },
+      "required": [
+        "location"
+      ]
+    }
+  },
+  {
+    "name": "get_time",
+    "description": "Get the current time for an IANA `timezone` string.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "timezone": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "timezone"
+      ]
+    }
+  }
+]

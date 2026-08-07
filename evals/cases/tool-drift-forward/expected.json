@@ -1,0 +1,24 @@
+{
+  "input": "tools.json",
+  "exitCode": 1,
+  "findings": [
+    {
+      "ruleId": "tool.schema-description-drift",
+      "tier": "enforced",
+      "evidence": "structural",
+      "file": "tools.json",
+      "span": {
+        "startLine": 3,
+        "startCol": 13,
+        "endLine": 3,
+        "endCol": 21,
+        "byteStart": 18,
+        "byteEnd": 26
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 78,
+    "droppedTokens": 0
+  }
+}

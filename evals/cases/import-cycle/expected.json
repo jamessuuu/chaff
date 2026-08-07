@@ -1,0 +1,24 @@
+{
+  "input": "CLAUDE.md",
+  "exitCode": 1,
+  "findings": [
+    {
+      "ruleId": "import.cycle",
+      "tier": "enforced",
+      "evidence": "structural",
+      "file": "a.md",
+      "span": {
+        "startLine": 1,
+        "startCol": 26,
+        "endLine": 1,
+        "endCol": 36,
+        "byteStart": 25,
+        "byteEnd": 35
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 26,
+    "droppedTokens": 0
+  }
+}
