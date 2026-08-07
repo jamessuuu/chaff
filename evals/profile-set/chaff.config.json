@@ -1,0 +1,15 @@
+{
+  "harness": "claude-code",
+  "sets": {
+    "session": {
+      "entries": [
+        { "path": "CLAUDE.md" },
+        { "path": ".claude/rules/*.md" },
+        { "path": ".claude/skills/*/SKILL.md" },
+        { "path": ".mcp.json", "kind": "tool-defs" },
+        { "path": "docs/api.md", "load": "on-demand" },
+        { "path": "MEMORY.md" }
+      ]
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -137,5 +137,98 @@ describe("chaff analyze --json — determinism (SPEC §11)", () => {
     const parsed = JSON.parse(c.out()) as { formatVersion: number; tokenizer: string };
     expect(parsed.formatVersion).toBe(1);
     expect(parsed.tokenizer).toBe("o200k_base");
+  });
+});
+
+describe("chaff profile / init / set flags (M2)", () => {
+  it("profile prints accounting only and never gates (exit 0 with findings present)", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "see @docs/missing.md\n", "utf8");
+    const c = capture(root);
+    const code = await runCli(["profile", "CLAUDE.md", "--today", "2026-08-08"], c.io);
+    expect(code).toBe(0);
+    expect(c.out()).toContain("RESIDENT");
+    expect(c.out()).not.toContain("FINDINGS");
+    expect(c.out()).not.toContain("CHAFF");
+  });
+
+  it("init discovers the SPEC §3 list and writes chaff.config.json; re-init is exit 4 unless --force", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "# root\n", "utf8");
+    await mkdir(join(root, ".claude", "rules"), { recursive: true });
+    await writeFile(join(root, ".claude", "rules", "style.md"), "rule\n", "utf8");
+    await mkdir(join(root, ".git"), { recursive: true }); // bound the ancestor walk
+    const c = capture(root);
+    expect(await runCli(["init"], c.io)).toBe(0);
+    expect(c.out()).toContain("chaff.config.json written");
+    expect(c.out()).toContain("CLAUDE.md");
+    const written = JSON.parse(await readFile(join(root, "chaff.config.json"), "utf8")) as {
+      harness: string;
+      sets: { session: { entries: { path: string }[] } };
+    };
+    expect(written.harness).toBe("claude-code");
+    const paths = written.sets.session.entries.map((e) => e.path);
+    expect(paths).toContain("CLAUDE.md");
+    expect(paths).toContain(".claude/rules/**/*.md");
+
+    const c2 = capture(root);
+    expect(await runCli(["init"], c2.io)).toBe(4);
+    expect(c2.err()).toContain("already exists");
+    const c3 = capture(root);
+    expect(await runCli(["init", "--force"], c3.io)).toBe(0);
+  });
+
+  it("the config init writes round-trips through analyze", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "# clean\n\nbe brief\n", "utf8");
+    await mkdir(join(root, ".git"), { recursive: true });
+    const c = capture(root);
+    expect(await runCli(["init"], c.io)).toBe(0);
+    const c2 = capture(root);
+    expect(await runCli(["analyze", "--today", "2026-08-08"], c2.io)).toBe(0);
+    expect(c2.out()).toContain("FINDINGS (0) · clean");
+  });
+
+  it("exit 4: budget asserted with no model named (Decision 5)", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "hello\n", "utf8");
+    await writeFile(
+      join(root, "chaff.config.json"),
+      `{ "sets": { "s": { "budget": { "residentTokens": 100 }, "entries": [{ "path": "CLAUDE.md" }] } } }`,
+      "utf8"
+    );
+    const c = capture(root);
+    expect(await runCli(["analyze", "--today", "2026-08-08"], c.io)).toBe(4);
+    expect(c.err()).toContain("BUDGET_MODEL_MISSING");
+  });
+
+  it("--ignore suppresses a rule; an unknown rule id is exit 4", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "see @docs/missing.md\n", "utf8");
+    const c = capture(root);
+    expect(
+      await runCli(
+        ["analyze", "CLAUDE.md", "--ignore", "import.broken-target", "--today", "2026-08-08"],
+        c.io
+      )
+    ).toBe(0);
+    const c2 = capture(root);
+    expect(
+      await runCli(["analyze", "CLAUDE.md", "--ignore", "no.such-rule", "--today", "2026-08-08"], c2.io)
+    ).toBe(4);
+  });
+
+  it("prints warnings for empty globs and notes for generic sets on stderr", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "prompt.md"), "p\n", "utf8");
+    await writeFile(
+      join(root, "chaff.config.json"),
+      `{ "harness": "generic", "sets": { "s": { "entries": [{ "path": "prompt.md" }, { "path": "missing/*.md" }] } } }`,
+      "utf8"
+    );
+    const c = capture(root);
+    expect(await runCli(["analyze", "--today", "2026-08-08"], c.io)).toBe(0);
+    expect(c.err()).toContain("chaff: warning — glob matched no files: missing/*.md");
+    expect(c.err()).toContain("chaff: note — prompt.md: generic harness");
   });
 });

@@ -7,5 +7,13 @@
  * config discovery inside `analyze`.
  */
 export * from "./core/index.js";
-export { loadFileSet, type LoadFileOptions } from "./node/loader.js";
+export {
+  loadFileSet,
+  loadSets,
+  type LoadSetOptions,
+  type LoadedSets,
+} from "./node/loader.js";
+export { findConfig, loadConfig, type LoadedConfig } from "./node/config-loader.js";
+export { discoverEntries, initConfig, type DiscoveryResult } from "./node/discovery.js";
+export { parseInstructionsLog, type ParsedInstructionsLog } from "./node/hook-log.js";
 export { runCli, type CliIo } from "./cli/run.js";

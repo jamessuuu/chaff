@@ -1,0 +1,4 @@
+{
+  "hook_event_name": "SomeFutureEvent",
+  "files": ["CLAUDE.md"]
+}

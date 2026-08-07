@@ -1,0 +1,9 @@
+{
+  "hook_event_name": "InstructionsLoaded",
+  "session_id": "0af2b7c1-pinned-fixture",
+  "instructions": [
+    { "path": "CLAUDE.md", "reason": "project memory", "loaded": true },
+    { "path": "docs/extra.md", "reason": "imported at launch" },
+    { "path": "not-loaded.md", "reason": "path-scoped rule, no match", "loaded": false }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "harness": "claude-code",
+  "sets": {
+    "edges": {
+      "entries": [{ "path": "CLAUDE.md" }]
+    }
+  }
+}

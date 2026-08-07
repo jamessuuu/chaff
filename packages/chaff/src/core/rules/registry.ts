@@ -58,3 +58,8 @@ export function getRule(id: string): RuleMeta {
   if (!rule) throw new Error(`unknown rule id: ${id}`);
   return rule;
 }
+
+/** Lookup for validation paths (CLI --only/--ignore): null instead of throw. */
+export function getRuleOrNull(id: string): RuleMeta | null {
+  return rules.find((r) => r.id === id) ?? null;
+}

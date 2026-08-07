@@ -3,7 +3,17 @@
  * Node, the GitHub Action, and a browser Web Worker. No node:* anywhere
  * under src/core — enforced by ESLint and tsconfig.core.json.
  */
-export { analyze, type AnalyzeOptions } from "./analyze.js";
+export { analyze, analyzeSets, type AnalyzeOptions } from "./analyze.js";
+export { classifyEntry, inferKind, type Classified, type ClassifyInput } from "./classify.js";
+export {
+  ChaffConfigSchema,
+  defineConfig,
+  type ChaffConfig,
+  type ChaffConfigInput,
+  type EntryDecl,
+  type FailOn,
+  type SetDecl,
+} from "./config.js";
 export { ChaffError, type ChaffErrorCode } from "./errors.js";
 export { normalizeText, utf8Length } from "./normalize.js";
 export {
@@ -17,10 +27,11 @@ export {
   type Span,
 } from "./result.js";
 export { toCanonicalJson } from "./report/json.js";
-export { formatText } from "./report/text.js";
+export { formatProfile, formatText } from "./report/text.js";
 export {
   RULESET_VERSION,
   getRule,
+  getRuleOrNull,
   rules,
   type RuleMeta,
   type RuleEvidence,

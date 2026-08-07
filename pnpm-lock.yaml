@@ -20,6 +20,9 @@ importers:
       eslint:
         specifier: ^9.20.0
         version: 9.39.5
+      gpt-tokenizer:
+        specifier: ^3.4.0
+        version: 3.4.0
       prettier:
         specifier: ^3.4.2
         version: 3.9.6
