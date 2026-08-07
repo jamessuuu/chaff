@@ -1,0 +1,8 @@
+{
+  "name": "@chaff/evidence",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Eval runner + deterministic evidence verifier for chaff's measured rules. Private, never published; the only code in this repo allowed to hold an API key. Lands at M5.",
+  "license": "MIT"
+}

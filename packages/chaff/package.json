@@ -1,0 +1,51 @@
+{
+  "name": "chaff",
+  "version": "0.1.0-alpha.0",
+  "description": "Deterministic static analysis for agent context files — findings with committed evidence, plus a resident-vs-on-demand context cost profiler. No LLM, no network.",
+  "license": "MIT",
+  "author": "James Lorenz Santos",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamessuuu/chaff.git",
+    "directory": "packages/chaff"
+  },
+  "homepage": "https://github.com/jamessuuu/chaff#readme",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.core.json --noEmit && tsc -p tsconfig.build.json --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "keywords": [
+    "claude-md",
+    "agents-md",
+    "context-engineering",
+    "static-analysis",
+    "context-window",
+    "tokens",
+    "lint",
+    "agents"
+  ]
+}
