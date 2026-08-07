@@ -1,0 +1,24 @@
+{
+  "input": "CLAUDE.md",
+  "exitCode": 1,
+  "findings": [
+    {
+      "ruleId": "import.broken-target",
+      "tier": "enforced",
+      "evidence": "structural",
+      "file": "CLAUDE.md",
+      "span": {
+        "startLine": 4,
+        "startCol": 21,
+        "endLine": 4,
+        "endCol": 37,
+        "byteStart": 99,
+        "byteEnd": 115
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 65,
+    "droppedTokens": 0
+  }
+}

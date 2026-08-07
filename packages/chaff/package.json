@@ -14,10 +14,21 @@
   "engines": {
     "node": ">=22"
   },
+  "bin": {
+    "chaff": "./dist/cli/main.js"
+  },
   "exports": {
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./browser": {
+      "types": "./src/browser.ts",
+      "default": "./src/browser.ts"
+    },
+    "./rules": {
+      "types": "./src/rules.ts",
+      "default": "./src/rules.ts"
     }
   },
   "publishConfig": {
@@ -26,6 +37,14 @@
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "./browser": {
+        "types": "./dist/browser.d.ts",
+        "default": "./dist/browser.js"
+      },
+      "./rules": {
+        "types": "./dist/rules.d.ts",
+        "default": "./dist/rules.js"
       }
     }
   },
@@ -47,5 +66,19 @@
     "tokens",
     "lint",
     "agents"
-  ]
+  ],
+  "dependencies": {
+    "commander": "^15.0.0",
+    "gpt-tokenizer": "^3.4.0",
+    "mdast-util-from-markdown": "^2.0.3",
+    "mdast-util-frontmatter": "^2.0.1",
+    "mdast-util-gfm": "^3.1.0",
+    "micromark-extension-frontmatter": "^2.0.0",
+    "micromark-extension-gfm": "^3.0.0",
+    "yaml": "^2.9.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4"
+  }
 }

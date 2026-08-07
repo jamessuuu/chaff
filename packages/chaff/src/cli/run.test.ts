@@ -1,0 +1,141 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+
+import { runCli, type CliIo } from "./run.js";
+
+const roots: string[] = [];
+
+async function makeRoot(): Promise<string> {
+  const root = await mkdtemp(join(tmpdir(), "chaff-cli-"));
+  roots.push(root);
+  return root;
+}
+
+afterAll(async () => {
+  await Promise.all(roots.map((r) => rm(r, { recursive: true, force: true })));
+});
+
+interface Captured {
+  io: CliIo;
+  out: () => string;
+  err: () => string;
+}
+
+function capture(cwd: string): Captured {
+  let out = "";
+  let err = "";
+  return {
+    io: {
+      stdout: (chunk) => {
+        out += chunk;
+      },
+      stderr: (chunk) => {
+        err += chunk;
+      },
+      cwd,
+    },
+    out: () => out,
+    err: () => err,
+  };
+}
+
+describe("chaff analyze — exit codes (SPEC §7)", () => {
+  it("exit 0: clean file", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "# rules\n\nbe brief\n", "utf8");
+    const c = capture(root);
+    const code = await runCli(["analyze", "CLAUDE.md"], c.io);
+    expect(code).toBe(0);
+    expect(c.out()).toContain("FINDINGS (0) · clean");
+  });
+
+  it("exit 1: enforced finding at default --fail-on enforced", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "see @docs/missing.md\n", "utf8");
+    const c = capture(root);
+    const code = await runCli(["analyze", "CLAUDE.md"], c.io);
+    expect(code).toBe(1);
+    expect(c.out()).toContain("import.broken-target");
+  });
+
+  it("exit 0 with --fail-on none even when findings exist", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "see @docs/missing.md\n", "utf8");
+    const c = capture(root);
+    const code = await runCli(["analyze", "CLAUDE.md", "--fail-on", "none"], c.io);
+    expect(code).toBe(0);
+  });
+
+  it("exit 2: declared entry missing or unreadable, no score printed", async () => {
+    const root = await makeRoot();
+    const c = capture(root);
+    const code = await runCli(["analyze", "absent.md"], c.io);
+    expect(code).toBe(2);
+    expect(c.err()).toContain("chaff: error ENTRY_UNREADABLE");
+    expect(c.out()).not.toContain("RESIDENT");
+  });
+
+  it("exit 4: usage error (unknown option)", async () => {
+    const root = await makeRoot();
+    const c = capture(root);
+    const code = await runCli(["analyze", "CLAUDE.md", "--nope"], c.io);
+    expect(code).toBe(4);
+  });
+
+  it("exit 4: config error (malformed --today)", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "hello\n", "utf8");
+    const c = capture(root);
+    const code = await runCli(["analyze", "CLAUDE.md", "--today", "not-a-date"], c.io);
+    expect(code).toBe(4);
+    expect(c.err()).toContain("chaff: error CONFIG_INVALID");
+  });
+
+  it("exit 0: --help", async () => {
+    const root = await makeRoot();
+    const c = capture(root);
+    expect(await runCli(["--help"], c.io)).toBe(0);
+  });
+});
+
+describe("chaff analyze --json — determinism (SPEC §11)", () => {
+  const CONTENT_LF = "# rules\n\nsee @docs/missing.md for more\n";
+  const CONTENT_CRLF_BOM = "﻿# rules\r\n\r\nsee @docs/missing.md for more\r\n";
+
+  it("same normalized input ⇒ byte-identical --json output across CRLF/BOM variants", async () => {
+    const rootA = await makeRoot();
+    const rootB = await makeRoot();
+    await writeFile(join(rootA, "CLAUDE.md"), CONTENT_LF, "utf8");
+    await writeFile(join(rootB, "CLAUDE.md"), CONTENT_CRLF_BOM, "utf8");
+    const a = capture(rootA);
+    const b = capture(rootB);
+    const argv = ["analyze", "CLAUDE.md", "--json", "--today", "2026-08-08"];
+    expect(await runCli(argv, a.io)).toBe(1);
+    expect(await runCli(argv, b.io)).toBe(1);
+    expect(a.out()).toBe(b.out());
+    expect(a.out().length).toBeGreaterThan(0);
+  });
+
+  it("two runs over the same input are byte-identical", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), CONTENT_LF, "utf8");
+    const a = capture(root);
+    const b = capture(root);
+    const argv = ["analyze", "CLAUDE.md", "--json", "--today", "2026-08-08"];
+    await runCli(argv, a.io);
+    await runCli(argv, b.io);
+    expect(a.out()).toBe(b.out());
+  });
+
+  it("emits schema-versioned JSON (formatVersion 1, tokenizer named)", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), CONTENT_LF, "utf8");
+    const c = capture(root);
+    await runCli(["analyze", "CLAUDE.md", "--json", "--today", "2026-08-08"], c.io);
+    const parsed = JSON.parse(c.out()) as { formatVersion: number; tokenizer: string };
+    expect(parsed.formatVersion).toBe(1);
+    expect(parsed.tokenizer).toBe("o200k_base");
+  });
+});

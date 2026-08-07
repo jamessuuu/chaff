@@ -5,10 +5,17 @@ system prompts, tool definitions. It tells you what your context window pays
 for on every turn, and backs every enforced rule with evidence. No LLM in the
 analysis path, no network, ever.**
 
-> **Status: pre-release scaffold (M0).** The design in [docs/SPEC.md](docs/SPEC.md)
-> is approved for v1; implementation is landing milestone by milestone. Nothing
-> below claims to work until its milestone's tests say so — this README grows
-> only as fast as the receipts do.
+> **Status: pre-release walking skeleton (M1).** The design in
+> [docs/SPEC.md](docs/SPEC.md) is approved for v1; implementation is landing
+> milestone by milestone. Nothing below claims to work until its milestone's
+> tests say so — this README grows only as fast as the receipts do.
+>
+> What works today: `chaff analyze <file>` (+ `--json`, `--today`, `--fail-on`)
+> over a single CLAUDE.md / AGENTS.md / MEMORY.md — resident ref-token count
+> (always labeled `o200k_base`; Claude-model bands land at M4), block-HTML-
+> comment and MEMORY.md read-limit accounting, and the first two structural
+> rules: `import.broken-target` and `memory.index-over-read-limit`. Exit codes
+> 0/1/2/4 per SPEC §7. Three golden eval cases, scored by set equality.
 
 ## Why
 

@@ -1,0 +1,41 @@
+/**
+ * Isomorphic core surface (SPEC §4): everything here runs identically in
+ * Node, the GitHub Action, and a browser Web Worker. No node:* anywhere
+ * under src/core — enforced by ESLint and tsconfig.core.json.
+ */
+export { analyze, type AnalyzeOptions } from "./analyze.js";
+export { ChaffError, type ChaffErrorCode } from "./errors.js";
+export { normalizeText, utf8Length } from "./normalize.js";
+export {
+  FindingSchema,
+  ResultSchema,
+  SpanSchema,
+  parseResult,
+  type Finding,
+  type Result,
+  type SetResult,
+  type Span,
+} from "./result.js";
+export { toCanonicalJson } from "./report/json.js";
+export { formatText } from "./report/text.js";
+export {
+  RULESET_VERSION,
+  getRule,
+  rules,
+  type RuleMeta,
+  type RuleEvidence,
+  type RuleSeverity,
+  type RuleTier,
+} from "./rules/registry.js";
+export { countRefTokens, REF_TOKENIZER } from "./tokens.js";
+export { MEMORY_BYTE_LIMIT, MEMORY_LINE_LIMIT } from "./memory.js";
+export type {
+  ContextSet,
+  Entry,
+  EntryKind,
+  EntryOrigin,
+  Harness,
+  ImportRef,
+  LoadClass,
+} from "./types.js";
+export { CHAFF_VERSION } from "./version.js";
