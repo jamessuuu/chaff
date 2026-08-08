@@ -250,7 +250,12 @@ tokens; merges overlapping spans so two rules cannot double-count one byte; and 
 span larger than the text it identifies. The absolute numerator is always printed beside the
 percentage — a ratio alone is a vanity metric. The README states plainly: *"chaff % is the share of
 your always-loaded tokens that chaff can point at a specific, evidence-backed reason to remove. It is
-not a quality score, and a 0% file can still be a bad file."*
+not a quality score, and a 0% file can still be a bad file."* Corollary: `budget.resident-exceeded` is
+a SET-LEVEL AGGREGATE assertion ("the total exceeds the budget"), not a claim that any specific span is
+removable — it is excluded from the numerator entirely (not point-anchored, not span-anchored), even
+though the finding itself still anchors on the largest resident contributor for reporting and still
+drives exit code 3. Counting its anchor span would let one aggregate fact claim an entire file as
+chaff, which is exactly what "no rule may claim a span larger than the text it identifies" forbids.
 
 **Exit codes:** `0` clean · `1` findings at or above `--fail-on` · `2` input/parse failure (a declared
 entry is missing or unparseable) · `3` budget exceeded · `4` usage/config error (including a budget
@@ -358,7 +363,7 @@ supported: dropping a folder reproduces the CLI's resident/on-demand split.
 `/rules` and `/rules/<id>` — generated at build time **from the committed registry and evidence JSON**,
 so a page cannot claim a delta the artifact doesn't contain. Includes the graveyard.
 
-`/case-study` — chaff run on the real `~/.claude/CLAUDE.md` (231 lines, resident on every session on
+`/case-study` — chaff run on the real `~/.claude/CLAUDE.md` (233 lines, resident on every session on
 this machine), before → fix → after, receipts style. The findings that page will carry, named now
 because they are why this project exists:
 - **~110 lines of Chrome/Agent-Browser failure-mode archaeology** (mechanisms, root causes, verified-N-of-3 notes) resident on every turn, when the operational residue is one line plus a path-scoped rule → `resident.on-demand-knowledge`, the flagship measured rule, demonstrated on the file that inspired it.
@@ -366,7 +371,7 @@ because they are why this project exists:
 - **Two DEFAULT designations for browser tooling** — "use them freely" (Claude in Chrome) vs "`mcp__agent-browser__*` (DEFAULT)" → `imperative.conflicting-default`.
 - **Worlds doctrine restated in three places** (router section, Cowork paragraph, projects section) → `duplication.cross-file`.
 - **Pinned build/version and count claims** ("2.1.220", "4-6 workspaces", "five projects") → `stale.*`.
-- The 200-line vendor guidance, exceeded by 31 lines, with the exact token cost per 1,000 turns.
+- The 200-line vendor guidance, exceeded by 33 lines, with the exact token cost per 1,000 turns.
 
 The before/after files are committed under `fixtures/case-study/` so anyone can reproduce with
 `npx chaff analyze`, and the fix is actually applied to the live file in the same session (context-

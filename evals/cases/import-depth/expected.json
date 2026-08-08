@@ -20,5 +20,9 @@
   "profile": {
     "residentTokens": 52,
     "droppedTokens": 0
+  },
+  "score": {
+    "chaffTokens": 4,
+    "chaffPct": 7.7
   }
 }

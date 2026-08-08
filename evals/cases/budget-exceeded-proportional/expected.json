@@ -1,0 +1,41 @@
+{
+  "exitCode": 3,
+  "findings": [
+    {
+      "ruleId": "budget.resident-exceeded",
+      "tier": "enforced",
+      "evidence": "structural",
+      "file": "CLAUDE.md",
+      "span": {
+        "startLine": 1,
+        "startCol": 1,
+        "endLine": 6,
+        "endCol": 1,
+        "byteStart": 0,
+        "byteEnd": 115
+      }
+    },
+    {
+      "ruleId": "import.broken-target",
+      "tier": "enforced",
+      "evidence": "structural",
+      "file": "CLAUDE.md",
+      "span": {
+        "startLine": 3,
+        "startCol": 5,
+        "endLine": 3,
+        "endCol": 21,
+        "byteStart": 13,
+        "byteEnd": 29
+      }
+    }
+  ],
+  "profile": {
+    "residentTokens": 25,
+    "droppedTokens": 0
+  },
+  "score": {
+    "chaffTokens": 5,
+    "chaffPct": 20
+  }
+}

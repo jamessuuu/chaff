@@ -3,7 +3,7 @@
     "type": "function",
     "function": {
       "name": "search_flights",
-      "description": "Search flights between two airports. `origin` and `destination` take IATA codes.",
+      "description": "Search flights between two airports. `origin` and `destination` take IATA codes. Other search tools in this workspace additionally track a `booking_reference` value once a flight is confirmed.",
       "parameters": {
         "type": "object",
         "properties": {

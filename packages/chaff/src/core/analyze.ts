@@ -503,12 +503,28 @@ export function buildImportRemovalFix(
 }
 
 /**
+ * Rule ids excluded from span-token accounting: SET-LEVEL AGGREGATE
+ * assertions, not "here is a removable span" claims. `budget.resident-
+ * exceeded` anchors its finding on the largest resident contributor purely
+ * for reporting (buildBudgetFinding) — the whole anchor file is not the
+ * "chaff", the aggregate overage is (already reported honestly in that
+ * finding's `tokens.count`). Counting the anchor span here would let one
+ * set-level fact claim the entire file as removable, inflating chaff% to
+ * ~100% regardless of the actual overage — exactly what SPEC §7 Decision 6
+ * ("no rule may claim a span larger than the text it identifies") forbids.
+ * The finding itself is still reported and still drives exit code 3
+ * (analyzeOneSet), independent of this exclusion.
+ */
+const SPAN_TOKEN_EXCLUDED_RULE_IDS = new Set(["budget.resident-exceeded"]);
+
+/**
  * SPEC §7 Decision 6: resident tokens under finding spans of the given
  * tier, deduplicated. Overlapping spans are merged so two rules cannot
  * double-count one byte; on-demand, dropped, and external tokens are
  * excluded (the intersection with the entry's resident ranges enforces
  * the dropped part). tier "enforced" is the chaff numerator; tier
- * "heuristic" is the UNVERIFIED line, computed independently.
+ * "heuristic" is the UNVERIFIED line, computed independently. Set-level
+ * aggregate rules (SPAN_TOKEN_EXCLUDED_RULE_IDS) never contribute here.
  */
 function computeSpanTokens(
   computations: readonly EntryComputation[],
@@ -520,6 +536,7 @@ function computeSpanTokens(
     const spans: CharRange[] = [];
     for (const f of c.findings) {
       if (f.tier !== tier) continue;
+      if (SPAN_TOKEN_EXCLUDED_RULE_IDS.has(f.ruleId)) continue;
       const range = findingCharRange(c, f);
       if (range !== null) spans.push(range);
     }

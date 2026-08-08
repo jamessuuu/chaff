@@ -24,6 +24,21 @@ function allFindings(result: Result): Finding[] {
   return result.sets.flatMap((s) => s.findings);
 }
 
+/**
+ * Line count of the committed `before/CLAUDE.md` fixture — read from the
+ * real analyzer's own `profile.entries[].lines`, not hand-typed, so this
+ * number can never drift from the fixture the way the old hardcoded "231"
+ * did (the real file is 233 lines; see CHANGELOG for the fix).
+ */
+function claudeMdLines(result: Result): number {
+  for (const s of result.sets) {
+    for (const e of s.profile.entries) {
+      if (e.path === "CLAUDE.md") return e.lines;
+    }
+  }
+  return 0;
+}
+
 export default async function CaseStudyPage(): Promise<React.JSX.Element> {
   const { before, after } = await loadCaseStudy();
   const beforeTokens = residentTotal(before);
@@ -33,13 +48,14 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
   const saved = beforeTokens - afterTokens;
   const savedPct = beforeTokens === 0 ? 0 : Math.round((saved / beforeTokens) * 1000) / 10;
   const unverified = before.sets.reduce((sum, s) => sum + s.score.unverifiedTokens, 0);
+  const beforeLines = claudeMdLines(before);
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-16">
       <h1 className="text-3xl font-semibold tracking-tight">Case study</h1>
       <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">
-        chaff run on a real operator&rsquo;s Claude Code context (231 lines, resident on every session on
-        that machine) — before, the fix, and after. Receipts, not a mockup: every number below is computed
+        chaff run on a real operator&rsquo;s Claude Code context ({beforeLines} lines, resident on every session
+        on that machine) — before, the fix, and after. Receipts, not a mockup: every number below is computed
         at build time by the real analyzer against the committed fixtures — the same result the CLI would
         print, reproducible from a clean clone.
       </p>

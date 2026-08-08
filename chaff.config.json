@@ -1,0 +1,9 @@
+{
+  "harness": "claude-code",
+  "failOn": "enforced",
+  "sets": {
+    "repo": {
+      "entries": [{ "path": "CLAUDE.md" }]
+    }
+  }
+}

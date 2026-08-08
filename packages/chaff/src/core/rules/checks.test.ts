@@ -215,6 +215,43 @@ describe("tool.schema-description-drift (structural)", () => {
     expect(f[0]?.message).toContain("`page_size`");
   });
 
+  it("forward drift requires an adjacent parameter cue, not just a qualifying backtick token (Critical 2 fix)", () => {
+    // Regression fixture for the reviewer's exact repro: a legitimate
+    // description mentioning other tools' conventions by name in prose,
+    // with no claim that THIS tool's schema has them.
+    const f = driftFor([
+      {
+        name: "run_job",
+        description:
+          "Runs a background job immediately and returns its id. Other tools in this API follow the `dry_run` and `max_retries` conventions; this endpoint does not support either and always executes for real.",
+        input_schema: {
+          type: "object",
+          properties: { job_name: { type: "string" } },
+          required: ["job_name"],
+        },
+      },
+    ]);
+    expect(f).toHaveLength(0);
+  });
+
+  it("forward drift still fires for each of the documented parameter cue shapes", () => {
+    const cues = [
+      "Pass `dry_run` to skip side effects.",
+      "Set the `max_retries` parameter to control retry count.",
+      "Provide `api_key` (required) to authenticate.",
+    ];
+    for (const description of cues) {
+      const f = driftFor([
+        {
+          name: "call",
+          description,
+          input_schema: { type: "object", properties: { job_name: { type: "string" } } },
+        },
+      ]);
+      expect(f, description).toHaveLength(1);
+    }
+  });
+
   it("reverse drift: a required param missing from a description that documents peers", () => {
     const f = driftFor([
       {

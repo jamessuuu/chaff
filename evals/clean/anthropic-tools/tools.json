@@ -23,7 +23,7 @@
   },
   {
     "name": "get_time",
-    "description": "Get the current time for an IANA `timezone` string.",
+    "description": "Get the current time for an IANA `timezone` string. Some related tools in this API also expose a `utc_offset` value for other regions.",
     "input_schema": {
       "type": "object",
       "properties": {

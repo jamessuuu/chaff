@@ -1,9 +1,13 @@
 /**
  * Golden eval cases (SPEC §11, M3 bar): each case is an input set plus
- * expected.json holding the EXACT set of finding ids, tiers, and spans.
- * Scoring is set equality, so a false positive fails the case as hard as a
- * miss. Cases run through the real CLI wiring (loader → analyze → json
- * reporter → exit gate) with --today pinned.
+ * expected.json holding the EXACT set of finding ids, tiers, spans, AND the
+ * resulting chaffTokens/chaffPct. Scoring is set equality on findings, so a
+ * false positive fails the case as hard as a miss — and the score assertion
+ * catches the sibling failure mode: a finding whose (ruleId, tier, evidence,
+ * file, span) tuple is correct but whose contribution to chaff% is not (a
+ * rule that claims a span larger than the text it identifies, SPEC §7
+ * Decision 6). Cases run through the real CLI wiring (loader → analyze →
+ * json reporter → exit gate) with --today pinned.
  *
  * The M3 green gate (SPEC §13): ≥40 cases at 100% exact match, covering
  * every implemented rule positively and at least one near-miss negative
@@ -36,6 +40,18 @@ const ExpectedSchema = z.strictObject({
   profile: z.strictObject({
     residentTokens: z.number().int().nonnegative(),
     droppedTokens: z.number().int().nonnegative(),
+  }),
+  /**
+   * Critical-1 regression gate: chaffTokens/chaffPct summed across sets
+   * (chaffPct re-derived from the summed values with chaff's own rounding
+   * rule, matching how profile.* is already aggregated above) — pinned so a
+   * rule that inflates the numerator (e.g. a set-level aggregate finding
+   * claiming a span larger than the text it identifies, SPEC §7 Decision 6)
+   * fails a case even when ruleId/tier/evidence/file/span all still match.
+   */
+  score: z.strictObject({
+    chaffTokens: z.number().int().nonnegative(),
+    chaffPct: z.number().nonnegative(),
   }),
 });
 
@@ -116,6 +132,16 @@ describe("golden cases (set equality — a false positive fails the case)", () =
       const dropped = result.sets.reduce((sum, s) => sum + s.profile.dropped.tokens, 0);
       expect(resident).toBe(expected.profile.residentTokens);
       expect(dropped).toBe(expected.profile.droppedTokens);
+
+      // Critical-1 regression gate: the finding-tuple equality above says
+      // nothing about SCORE — a rule can match ruleId/tier/evidence/file/
+      // span exactly while still claiming a wildly wrong slice of the file
+      // as chaff (e.g. an aggregate finding anchored on the whole file, SPEC
+      // §7 Decision 6). Pin chaffTokens/chaffPct too, so that regresses.
+      const chaffTokens = result.sets.reduce((sum, s) => sum + s.score.chaffTokens, 0);
+      const chaffPct = resident === 0 ? 0 : Math.round((chaffTokens / resident) * 1000) / 10;
+      expect(chaffTokens).toBe(expected.score.chaffTokens);
+      expect(chaffPct).toBe(expected.score.chaffPct);
     });
   }
 });

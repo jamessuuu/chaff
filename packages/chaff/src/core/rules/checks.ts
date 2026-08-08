@@ -344,6 +344,33 @@ function isMultiWordIdentifier(token: string): boolean {
   return token.includes("_") || /[a-z][A-Z]/.test(token);
 }
 
+/**
+ * Forward-drift cue contract (fix for the false positive a review caught: a
+ * backtick-quoted multi-word identifier used as a PROSE REFERENCE — "this
+ * tool follows the `dry_run` and `max_retries` conventions used elsewhere"
+ * — is not a claim that THIS tool's schema has that parameter, and must not
+ * be flagged as drift). A token only counts as documented-as-a-parameter
+ * when a cue sits immediately before or after it in the description: a verb
+ * that takes a parameter ("pass/set/provide/specify/supply/use/accepts/
+ * takes/requires/needs `X`"), or a parameter noun / required-optional
+ * marker right after it ("the `X` parameter/argument/field/option/flag",
+ * "`X` (required)", "`X` is required"). Anything else is a false negative
+ * by design (SPEC §12: prefer missing a real drift over failing CI on a
+ * legitimate description).
+ */
+const PARAM_CUE_WINDOW = 40;
+const PARAM_CUE_BEFORE_RE =
+  /\b(?:pass|set|provide|specify|supply|use|accepts?|takes?|requires?|needs?)\s+(?:the\s+)?$/i;
+const PARAM_CUE_AFTER_RE =
+  /^\s*(?:\(required\)|\(optional\)|is\s+(?:required|optional)\b|(?:the\s+)?(?:parameter|argument|field|option|flag|param)\b)/i;
+
+function hasParamCue(description: string, matchStart: number, matchLength: number): boolean {
+  const before = description.slice(Math.max(0, matchStart - PARAM_CUE_WINDOW), matchStart);
+  if (PARAM_CUE_BEFORE_RE.test(before)) return true;
+  const after = description.slice(matchStart + matchLength, matchStart + matchLength + PARAM_CUE_WINDOW);
+  return PARAM_CUE_AFTER_RE.test(after);
+}
+
 export function checkToolDrift(
   entry: Entry,
   lineStarts: readonly number[],
@@ -366,21 +393,28 @@ export function checkToolDrift(
         : 0;
 
     const documented = new Set<string>();
+    const cuedForward = new Set<string>();
     for (const match of tool.description.matchAll(BACKTICK_IDENT_RE)) {
       const token = match[1] ?? "";
       if (DRIFT_STOPLIST.has(token.toLowerCase())) continue;
       if (allToolNames.has(token)) continue;
       if (enums.has(token)) continue;
       documented.add(token);
+      if (hasParamCue(tool.description, match.index, match[0].length)) {
+        cuedForward.add(token);
+      }
     }
 
-    // Forward drift: a documented multi-word identifier the schema lacks.
-    // Single-word tokens are skipped by contract (false negatives preferred
-    // over flagging backticked prose values — SPEC §12).
+    // Forward drift: a documented multi-word identifier the schema lacks,
+    // presented with an explicit cue as THIS tool's own parameter (not any
+    // qualifying backtick token — see hasParamCue above). Single-word
+    // tokens are skipped by contract (false negatives preferred over
+    // flagging backticked prose values — SPEC §12).
     if (props.size > 0) {
       for (const token of [...documented].sort()) {
         if (props.has(token)) continue;
         if (!isMultiWordIdentifier(token)) continue;
+        if (!cuedForward.has(token)) continue;
         findings.push(
           mkFinding(
             "tool.schema-description-drift",

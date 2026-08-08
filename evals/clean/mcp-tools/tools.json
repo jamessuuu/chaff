@@ -2,7 +2,7 @@
   "tools": [
     {
       "name": "read_page",
-      "description": "Read the current page and return its text. `selector` narrows the scope to one element.",
+      "description": "Read the current page and return its text. `selector` narrows the scope to one element. Other extractors in this suite also offer a `raw_html` mode for advanced use.",
       "inputSchema": {
         "type": "object",
         "properties": {

@@ -5,6 +5,49 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: se
 
 ## [Unreleased]
 
+### Fixed
+- **`budget.resident-exceeded` no longer inflates chaff% to ~100%.** The finding anchored its span on
+  the ENTIRE largest-resident-contributor file while the honest "amount over budget" only landed in the
+  informational `tokens.count`; `computeSpanTokens` (the function behind `score.chaffTokens`/`chaffPct`)
+  ignored `tokens.count` and re-sliced the anchor span instead, so a set 28% over budget reported
+  100.0% chaff — the vanity number SPEC §7 Decision 6 exists to forbid. Fixed by excluding this
+  set-level aggregate rule from `computeSpanTokens`'s enforced-tier numerator entirely (full exclusion,
+  not a point-anchor): the breach is still reported and still drives exit code 3, but no longer claims
+  the whole file as removable. `packages/chaff/src/core/analyze.ts`.
+- **`tool.schema-description-drift` false-positived on legitimate descriptions.** Any backtick-quoted
+  multi-word identifier in a tool description — including one mentioned only as a prose reference to
+  another tool's convention — was flagged as "documented but absent from the schema", failing CI under
+  the default `--fail-on enforced` on well-written files. Forward-drift matching now additionally
+  requires an explicit adjacent parameter cue ("the `X` parameter/argument/field/option/flag",
+  "pass/set/use `X`", "`X` (required)") before a token counts as a claim about the tool's own schema.
+  The rule stays tier `enforced`/`structural` — the narrower contract is still fully deterministic, so
+  no demotion was needed. `packages/chaff/src/core/rules/checks.ts`.
+- **Nested HTML comments were counted fully resident.** `parseMarkdown`'s block-comment detector only
+  scanned root's direct children, so a `<!-- -->` comment inside a blockquote or list item was left in
+  place instead of stripped. Detection now recurses into flow-content containers (blockquote, list,
+  listItem, footnoteDefinition) at any depth, while still ignoring comments embedded mid-paragraph.
+  `packages/chaff/src/core/parse.ts`.
+- **The SPEC §11 dogfood gate now exists.** Root `chaff.config.json` + `CLAUDE.md` (chaff's own working
+  agreements) plus `evals/dogfood.eval.test.ts`, asserting `chaff analyze --fail-on enforced` exits 0
+  and zero enforced findings on the repo's own context set — folded into the existing `pnpm eval` CI
+  stage.
+- **Case-study line count.** README, this file, and `/case-study` said "231 lines"; the committed
+  `fixtures/case-study/before/CLAUDE.md` is 233 by `wc -l` and by chaff's own `profile.entries[].lines`.
+  Corrected in prose (README, CHANGELOG, SPEC §10); `/case-study` now reads the line count from the
+  analyzer's own output at build time instead of a hardcoded number, so it cannot decay again.
+
+### Gates added
+- `evals/golden.eval.test.ts` now asserts `score.chaffTokens`/`chaffPct` on every case (previously only
+  ruleId/tier/evidence/file/span), plus a new case, `budget-exceeded-proportional`, pinning that a
+  budget breach co-occurring with a real removable finding (a broken import) yields a chaff% derived
+  from the real finding's span alone (20%), not the whole file (which would read 100%).
+- `evals/clean/{anthropic,mcp,openai}-tools` each gained a multi-word backtick identifier used as a
+  prose reference to another tool's convention (not a parameter claim), so the false-positive suite's
+  zero-enforced-findings bar now actually covers that shape.
+- New unit coverage: `packages/chaff/src/core/parse.test.ts` (nested/inline comment detection),
+  `analyze.test.ts` (nested comments excluded from resident tokens end to end), `rules/checks.test.ts`
+  (the exact reviewer repro for the drift false positive, plus each cue shape that must still fire).
+
 ## [1.0.0-rc.1] - 2026-08-09
 
 ### Added
@@ -91,7 +134,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: se
   `/rules/<id>` — generated at build time from the committed registry via
   `generateStaticParams`, each planned-measured rule rendering its explicit
   "not yet measured" state; graveyard page shell. `/case-study` — chaff run
-  on a real 231-line Claude Code context file via a **redacted derivative**
+  on a real 233-line Claude Code context file via a **redacted derivative**
   committed under `fixtures/case-study/{before,after}/` (machine paths,
   employer/client names, and emails replaced with placeholders; a CI
   secret-scan runs over `fixtures/**` on every push); numbers are computed

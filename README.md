@@ -155,7 +155,7 @@ Router, `output: "export"`). Run it yourself today:
   entry lands the first time an eval fails its admission test) for rules
   that didn't survive measurement.
 - **`/case-study`** — chaff run on a real operator's Claude Code context
-  (231 lines, resident every session), before → fix → after, receipts
+  (233 lines, resident every session), before → fix → after, receipts
   style. The committed input is a **redacted derivative**, not the real
   file — see the page for what was changed and why, and
   [SECURITY.md](SECURITY.md#the-reverse-threat-your-context-files-are-the-sensitive-input)

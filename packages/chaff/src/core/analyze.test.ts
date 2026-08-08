@@ -99,6 +99,33 @@ describe("analyze — HTML-comment accounting (SPEC §2 Decision 2)", () => {
     const b = analyze(makeSet([withoutComment]), TODAY).sets[0]?.profile.resident.tokens;
     expect(a).toBe(b);
   });
+
+  // M3 regression (Medium 3): the detector used to scan only root's direct
+  // children, so a comment nested inside a blockquote or list item was left
+  // in place and counted fully resident. A blockquote's ">" marker on the
+  // comment's own line survives stripping (it is quote syntax, not part of
+  // the html node's range), so the nested variant costs exactly one more
+  // ref token than the no-comment baseline — nowhere near the ~10 tokens
+  // the comment's own words would add if it were not stripped at all.
+  it("excludes a block-level HTML comment nested inside a blockquote from resident tokens", () => {
+    const withComment = makeEntry(
+      "# T\n\n> quoted line.\n> <!-- a long maintainer-only note that should cost nothing -->\n> more quoted text.\n"
+    );
+    const withoutComment = makeEntry("# T\n\n> quoted line.\n> more quoted text.\n");
+    const a = analyze(makeSet([withComment]), TODAY).sets[0]?.profile.resident.tokens ?? 0;
+    const b = analyze(makeSet([withoutComment]), TODAY).sets[0]?.profile.resident.tokens ?? 0;
+    expect(a - b).toBeLessThanOrEqual(1);
+  });
+
+  it("excludes a block-level HTML comment nested inside a list item from resident tokens", () => {
+    const withComment = makeEntry(
+      "# T\n\n- item one\n\n  <!-- a long maintainer-only note that should cost nothing -->\n\n- item two\n"
+    );
+    const withoutComment = makeEntry("# T\n\n- item one\n\n- item two\n");
+    const a = analyze(makeSet([withComment]), TODAY).sets[0]?.profile.resident.tokens ?? 0;
+    const b = analyze(makeSet([withoutComment]), TODAY).sets[0]?.profile.resident.tokens ?? 0;
+    expect(a - b).toBeLessThanOrEqual(1);
+  });
 });
 
 describe("analyze — memory.index-over-read-limit", () => {

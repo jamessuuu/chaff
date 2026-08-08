@@ -10,10 +10,12 @@
  *    per the documented behavior, plus frontmatter and block comments,
  *    which never reach the model).
  *
- * "Block-level" is implemented as top-level (a direct child of the mdast
- * root). Comments nested inside blockquotes/lists are left in place — the
- * conservative reading; revisited with a fixture when the full rule engine
- * lands (M3).
+ * "Block-level" is implemented as: a direct child of the mdast root, OR a
+ * direct child of a flow-content container nested anywhere under it
+ * (blockquote, list, listItem, footnoteDefinition) — recursively, so a
+ * comment on its own line inside a blockquote-inside-a-list is still found.
+ * A comment embedded mid-paragraph (phrasing content) is intentionally left
+ * alone: only html nodes that sit as their own flow-content block count.
  */
 import type { Nodes, Root } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
@@ -55,6 +57,28 @@ function isHtmlComment(value: string): boolean {
   return v.startsWith("<!--") && v.endsWith("-->");
 }
 
+/** Node types whose `children` are flow content (block-level), the only
+ * place a comment can sit "on its own line" the way root's children are. */
+const FLOW_CONTAINER_TYPES = new Set(["root", "blockquote", "list", "listItem", "footnoteDefinition"]);
+
+/**
+ * Recursively collects html-comment nodes that are direct children of a
+ * flow-content container, descending only into further flow containers
+ * (never into phrasing/inline content, so a comment mid-sentence inside a
+ * paragraph is never mistaken for a block comment).
+ */
+function collectBlockHtmlComments(node: Nodes, out: CharRange[], importMask: CharRange[]): void {
+  if (!FLOW_CONTAINER_TYPES.has(node.type) || !("children" in node)) return;
+  for (const child of node.children) {
+    if (child.type === "html" && isHtmlComment(child.value)) {
+      out.push(rangeOf(child));
+      importMask.push(rangeOf(child));
+    } else {
+      collectBlockHtmlComments(child, out, importMask);
+    }
+  }
+}
+
 export function parseMarkdown(text: string): ParsedDoc {
   const root = fromMarkdown(text, {
     extensions: [frontmatter(["yaml"]), gfm()],
@@ -69,11 +93,9 @@ export function parseMarkdown(text: string): ParsedDoc {
     if (child.type === "yaml") {
       fm = { range: rangeOf(child), value: child.value };
       importMask.push(rangeOf(child));
-    } else if (child.type === "html" && isHtmlComment(child.value)) {
-      blockHtmlComments.push(rangeOf(child));
-      importMask.push(rangeOf(child));
     }
   }
+  collectBlockHtmlComments(root, blockHtmlComments, importMask);
 
   const visit = (node: Nodes): void => {
     if (node.type === "code" || node.type === "inlineCode") {
