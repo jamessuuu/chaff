@@ -1,0 +1,86 @@
+name: "chaff"
+description: >-
+  Deterministic static analysis for agent context files — CLAUDE.md,
+  AGENTS.md, system prompts, tool definitions. Runs `chaff ci` and surfaces
+  every finding as a GitHub Actions annotation (with real file/line/col
+  spans — SPEC §2) plus a job-summary table of chaff%, resident tokens, and
+  per-tier finding counts.
+author: "James Lorenz Santos"
+branding:
+  icon: "filter"
+  color: "gray-dark"
+
+inputs:
+  config:
+    description: >-
+      Path to chaff.config.json (or .mjs/.ts), relative to the workflow's
+      working directory.
+    required: false
+    default: "chaff.config.json"
+  fail-on:
+    description: >-
+      Gate tier: none | enforced | enforced:high | all (SPEC §7). A finding
+      at or above this tier fails the step. `enforced` = measured ∪
+      structural findings (SPEC §6) — the honest default; today that is
+      structural findings only, since chaff ships zero measured rules yet
+      (README).
+    required: false
+    default: "enforced"
+  set:
+    description: >-
+      Set name (the config's key under "sets") to analyze. Leave empty to
+      analyze every set the config declares.
+    required: false
+    default: ""
+  version:
+    description: >-
+      chaff npm dist-tag or version, run via `npx` — no install step
+      required in the consuming workflow.
+    required: false
+    default: "1"
+
+outputs:
+  exit-code:
+    description: >-
+      The chaff exit code (SPEC §7): 0 clean, 1 findings at/above the gate,
+      2 input/parse failure (a declared entry is missing or unparseable), 3
+      resident-token budget exceeded, 4 usage/config error, 5 internal
+      error. 1 vs 3 is deliberate — different owner, different fix.
+    value: ${{ steps.ci.outputs.exit-code }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - name: chaff ci
+      id: ci
+      shell: bash
+      # `chaff ci` (SPEC §5) is a single self-contained command — alias for
+      # `analyze --reporter=github --fail-on=<level> --summary` — so unlike
+      # a probe-then-report design it does not need decoupling into
+      # separate "run" and "report" steps: it prints GitHub Actions
+      # workflow-command annotations (`::error`/`::notice`, populated with
+      # REAL file/line/col spans, because chaff findings carry byte-accurate
+      # positions from the markdown parse — SPEC §2 — unlike a tool whose
+      # findings are JSON-path locations into a schema) directly to stdout
+      # as it runs, and appends the job-summary table straight to
+      # $GITHUB_STEP_SUMMARY (already exported by the runner and visible to
+      # this child process) via its own `--summary` flag. `set +e` plus a
+      # deferred `exit "$code"` at the very end: a bare `run:` failure would
+      # still have let the annotations/summary print (they happen before
+      # the process exits), but capturing the code explicitly lets this
+      # step also publish it as the `exit-code` output.
+      run: |
+        set +e
+        ARGS=(ci --config "${{ inputs.config }}" --fail-on "${{ inputs.fail-on }}")
+        if [ -n "${{ inputs.set }}" ]; then
+          ARGS+=(--set "${{ inputs.set }}")
+        fi
+        npx --yes "chaff@${{ inputs.version }}" "${ARGS[@]}"
+        code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        exit "$code"

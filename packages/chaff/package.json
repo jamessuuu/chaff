@@ -1,6 +1,6 @@
 {
   "name": "chaff",
-  "version": "0.1.0-alpha.0",
+  "version": "1.0.0-rc.1",
   "description": "Deterministic static analysis for agent context files — findings with committed evidence, plus a resident-vs-on-demand context cost profiler. No LLM, no network.",
   "license": "MIT",
   "author": "James Lorenz Santos",

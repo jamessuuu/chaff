@@ -266,13 +266,20 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
     exitCode = 0;
   });
 
-  program
-    .command("ci")
-    .description("alias: analyze --reporter=github --fail-on=enforced --summary (SPEC §5)")
-    .action(async () => {
+  addSharedOptions(
+    program
+      .command("ci")
+      .description("alias: analyze --reporter=github --fail-on=enforced --summary (SPEC §5)")
+  )
+    .addOption(
+      new Option("--fail-on <level>", "which findings fail the run (exit 1)")
+        .choices(["none", "enforced", "enforced:high", "all"])
+        .default("enforced")
+    )
+    .action(async (options: AnalyzeCliOptions) => {
       exitCode = await runAnalyze(io, [], {
+        ...options,
         reporter: "github",
-        failOn: "enforced",
         summary: true,
       });
     });

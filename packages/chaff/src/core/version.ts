@@ -5,4 +5,4 @@
  * packages/chaff/package.json by a unit test (version.test.ts) rather than
  * by trust.
  */
-export const CHAFF_VERSION = "0.1.0-alpha.0";
+export const CHAFF_VERSION = "1.0.0-rc.1";

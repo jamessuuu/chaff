@@ -5,7 +5,71 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: se
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] - 2026-08-09
+
 ### Added
+- M7 (publish readiness, SPEC §13): root [`action.yml`](action.yml) — a
+  composite GitHub Action running `chaff ci`, which is a single
+  self-contained command (SPEC §5) that prints GitHub Actions annotations
+  with **real file/line/col spans** (chaff findings carry byte-accurate
+  positions from the markdown parse, unlike a JSON-path-only finding) and
+  appends a job-summary table (chaff%, resident tokens, per-tier counts)
+  in one pass — no decoupled probe-then-report split needed. Inputs
+  `config`/`fail-on`/`set`/`version`, output `exit-code`. This required
+  fixing a real gap: the `ci` CLI command previously accepted **no flags at
+  all** (hardcoded `--reporter=github --fail-on=enforced --summary`, no
+  `--config`/`--set`/`--fail-on` override), which meant the Action's own
+  documented inputs had nothing to forward to. `ci` now takes the same
+  shared options as `analyze` plus an optional `--fail-on` (still defaults
+  to `enforced`). That in turn surfaced a second latent bug in
+  `loadSets`: an explicit `--config` was resolved via Node's actual
+  `process.cwd()` (through `path.resolve` inside `loadConfig`) instead of
+  the passed-in `cwd` option — invisible in production, where the CLI's
+  `io.cwd` always equals `process.cwd()`, but wrong for the programmatic
+  API contract and now exercised directly by the Action. Fixed in
+  `packages/chaff/src/node/loader.ts`. Verified by hand-executing every
+  shell step in `action.yml` against a real scratch fixture (default
+  inputs, `--fail-on none` override, custom `--config`/`--set`, and the
+  clean/no-findings case) with the built CLI standing in for `npx chaff@1`,
+  and by validating the YAML with the `yaml` package. `.github/workflows/release.yml`:
+  tag-triggered (`v*`), the full five-stage gate unabridged (mirrors
+  `ci.yml` stage for stage, not a subset) + a tag-vs-`package.json` version
+  check before `pnpm publish --access public --provenance`; committed but
+  never triggered or dry-run against the real registry — publishing stays
+  James's call. `scripts/pack-check.mjs` now does what its own original
+  comment described but didn't yet do: after the exports/bin inspection, it
+  `npm install`s the packed tarball into a clean scratch directory (no
+  workspace symlinks, no hoisted devDependencies) and runs the INSTALLED
+  bin's `chaff analyze` against a minimal fixture (a single CLAUDE.md with
+  a broken `@`-import, written inline — zero dependency on `evals/`
+  layout), asserting the exact expected exit code (1) and finding
+  (`import.broken-target`) in the JSON output. This is the one check the
+  exports/bin inspection alone could not do: it proves the tarball's
+  `files` entry ships everything the CLI needs at runtime, including real
+  (non-hoisted) dependency resolution for commander/gpt-tokenizer/
+  mdast-util-\*/yaml/zod. README rewritten for publish readiness: an
+  explicit rule-count table (6 structural + 8 running heuristic + 3
+  `plannedMeasured` placeholders with **no detector implemented**, zero
+  measured — replacing the SPEC's aspirational "3 of 15" framing with the
+  current, honest one), an Install section (CLI quick-start + Action
+  usage), a `/doctor` prior-art section (paragraph + comparison table),
+  a Limitations section (SPEC §12, including the explicit note that the
+  `--tokenizer anthropic` exact mode is designed but **not implemented** in
+  this release), an exit-code table with a "who fixes it" column, and a
+  "SHARP TOOL" positioning statement. **SECURITY.md fix:** the CLI/Action
+  paragraph previously described `--tokenizer anthropic:<model>` as a
+  shipping, working, opt-in exception to chaff's zero-network claim — that
+  flag does not exist anywhere in `packages/chaff/src` (confirmed by
+  `grep`; M4/tokenizer calibration has not landed). Rewrote the paragraph
+  to state the current, verified-by-inspection reality (zero network calls,
+  full stop, no `--tokenizer` flag exists) and to describe the M4 design as
+  a not-yet-shipped plan rather than a live feature. Version bumped to
+  `1.0.0-rc.1` (from `0.1.0-alpha.0`) in `packages/chaff/package.json`,
+  `CHAFF_VERSION`, and the determinism eval's golden `chaffVersion`
+  snapshot. New CLI test (`run.test.ts`): `ci` honors `--config`/`--set`/
+  `--fail-on` and rejects an unknown `--set` (exit 4) — proves the flags
+  actually reach the loader, not just that they parse.
+
 - M6: the web app (`apps/web`, Next.js 16 App Router, React 19, TS strict +
   `noUncheckedIndexedAccess`, `output: "export"` — zero server functions,
   asserted in CI from both the source tree and the build artifacts by

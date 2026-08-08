@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "chaffVersion": "0.1.0-alpha.0",
+  "chaffVersion": "1.0.0-rc.1",
   "rulesetVersion": 2,
   "tokenizer": "o200k_base",
   "calibration": null,

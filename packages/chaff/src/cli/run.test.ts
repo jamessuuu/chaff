@@ -287,6 +287,32 @@ describe("chaff explain / ci / --fix / reporters (M3)", () => {
     expect(c.out()).toContain("::error file=CLAUDE.md");
   });
 
+  it("ci accepts --config, --set, and --fail-on (SPEC §5 Action contract)", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "see @docs/missing.md\n", "utf8");
+    await writeFile(
+      join(root, "custom.config.json"),
+      `{ "sets": { "named": { "entries": [{ "path": "CLAUDE.md" }] } }, "today": "2026-08-08" }`,
+      "utf8"
+    );
+    // --fail-on none overrides the hardcoded default and must exit 0 even
+    // though the set has an enforced finding.
+    const c = capture(root);
+    expect(
+      await runCli(
+        ["ci", "--config", "custom.config.json", "--set", "named", "--fail-on", "none"],
+        c.io
+      )
+    ).toBe(0);
+    expect(c.out()).toContain("::error file=CLAUDE.md");
+
+    // an unknown --set is a usage error, proving the flag actually reached the loader.
+    const c2 = capture(root);
+    expect(
+      await runCli(["ci", "--config", "custom.config.json", "--set", "no-such-set"], c2.io)
+    ).toBe(4);
+  });
+
   it("--fix applies mechanical fixes, re-analyzes, and exits on the post-fix state", async () => {
     const root = await makeRoot();
     await writeFile(join(root, "CLAUDE.md"), "# T\n\n@docs/gone.md\n\nkeep\n", "utf8");

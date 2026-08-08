@@ -41,11 +41,18 @@ network request fired during the run is a same-origin `GET` for a static
 asset — no cross-origin request, no request carrying a body. It runs in CI
 on every push.
 
-**CLI and GitHub Action.** The `chaff` CLI reads files you point it at and
-never makes a network call either, with one narrow, opt-in exception:
-`--tokenizer anthropic:<model>` sends text to Anthropic's `count_tokens`
-endpoint using your own API key, off by default, never used in CI or the
-browser (SPEC §3 Decision 5).
+**CLI and GitHub Action.** The `chaff` CLI (and the composite
+[`action.yml`](action.yml) that wraps it) reads files you point it at and
+makes **zero network calls, full stop** — verified by inspection: there is
+no `fetch`, `XMLHttpRequest`, or any other network primitive anywhere in
+`packages/chaff/src`. There is no `--tokenizer anthropic:<model>` flag or
+any other network-touching option in `1.0.0-rc.1`. SPEC §3 Decision 5
+*designs* a future narrow, opt-in exact-mode — `--tokenizer
+anthropic:<model>`, sending text to Anthropic's free `count_tokens`
+endpoint using your own API key, off by default, never in CI or the browser
+— but that lands at M4 (tokenizer calibration), which requires a real API
+key and spend approval and has not shipped. When it does land, this section
+will be updated to describe exactly what it does, not before.
 
 ## The no-executable-config decision
 

@@ -5,34 +5,73 @@ system prompts, tool definitions. It tells you what your context window pays
 for on every turn, and backs every enforced rule with evidence. No LLM in the
 analysis path, no network, ever.**
 
-> **Status: pre-release, M6 of 7 landed.** The design in
-> [docs/SPEC.md](docs/SPEC.md) is approved for v1; implementation lands
-> milestone by milestone, and nothing below claims to work until its
-> milestone's tests say so — this README grows only as fast as the receipts
-> do.
+> **Status: pre-release, M0–M7 landed; not yet published.** The design in
+> [docs/SPEC.md](docs/SPEC.md) is approved and frozen for v1; implementation
+> landed milestone by milestone, proven by the five-stage CI (typecheck →
+> lint → unit → e2e:smoke → eval, plus build/pack-check/zero-functions/
+> brand-drift/secret-scan guards) and **262 tests** (167 unit + 95 eval,
+> including 43 golden exact-match cases against the SPEC §11 ≥40-case bar, a
+> 10-set false-positive suite with zero enforced findings, and a
+> byte-identical isomorphism eval across the Node, browser, and CLI
+> builds). `1.0.0-rc.1` is built, pack-checked (a real `npm install
+> <tarball>` + installed-bin `chaff analyze` run in a clean scratch
+> directory — see `pnpm ci:pack-check`), and ready for `pnpm publish`; the
+> actual publish and the first push of a `v*` tag are James's call, not this
+> build's (`.github/workflows/release.yml` is committed, unrun).
 >
-> **What works today (M0–M3, M6):** the full v1 rule engine — 6 structural
-> rules (enforced, no eval needed) and 8 heuristics (labeled `unmeasured` in
-> every line of output, never fail a build by default) — running identically
-> from the CLI, the isomorphic core, and a browser Web Worker (see
-> [apps/web](apps/web), the [live demo](#web-demo)). Context sets,
+> **What works today (M0–M3, M6–M7):** the full v1 rule engine — 6
+> structural rules (enforced, no eval needed) and 8 heuristics (labeled
+> `unmeasured` in every line of output, never fail a build by default) —
+> running identically from the CLI, the isomorphic core, a browser Web
+> Worker (see [apps/web](apps/web), the [live demo](#web-demo)), and the
+> composite [`action.yml`](action.yml) GitHub Action. Context sets,
 > `@`-import resolution, the doc-derived claude-code load table, the
 > resident/on-demand profiler, tool-def sniffers (Anthropic / MCP / OpenAI),
 > `--fix` for mechanical edits, `explain`, the github/json/markdown/text
-> reporters. 261 tests across unit + eval, including a byte-identical
-> isomorphism eval between the Node and browser builds.
+> reporters.
 >
 > **What is explicitly not done: M4 (tokenizer calibration) and M5 (the
 > measured-rule evals).** Both require an Anthropic API key and real spend,
-> gated behind approval — they are not implied by anything in this repo.
-> **chaff ships zero measured rules today.** The three candidates
-> (`contradiction.superseded-instruction`, `resident.on-demand-knowledge`,
-> `tool.description-collision`) are committed as `plannedMeasured: true`
-> placeholders: tier `heuristic`, no detector, they report nothing and gate
+> gated behind approval — they are not implied by anything in this repo, and
+> nothing here claims otherwise. Every token count today is the
+> `o200k_base` ref-tokenizer count, un-banded (`calibration: null` in every
+> `Result`); there is no `--tokenizer anthropic:<model>` flag in this
+> release (see [SECURITY.md](SECURITY.md) for exactly what does and does
+> not make a network call). **chaff ships zero measured rules today.** The
+> three candidates (`contradiction.superseded-instruction`,
+> `resident.on-demand-knowledge`, `tool.description-collision`) are
+> committed as `plannedMeasured: true` registry placeholders — tier
+> `heuristic`, **no detector implemented**, they report nothing and gate
 > nothing until a committed eval passes the SPEC §8 admission test. See
 > `/rules` in the [web demo](#web-demo) for the generated-from-the-registry
 > breakdown (id, tier, evidence, claim, fix — every rule, including the
 > planned ones' honest not-yet-measured state).
+
+## Install
+
+```
+npx chaff@1 init      # writes chaff.config.json by discovery
+npx chaff@1 analyze   # profile + findings + score for the configured sets
+npx chaff@1 explain <ruleId>   # claim, tier, evidence, fix — offline
+```
+
+Or as a GitHub Action, against a config already committed to your repo:
+
+```yaml
+- uses: jamessuuu/chaff@v1
+  with:
+    config: chaff.config.json   # default
+    fail-on: enforced           # default (SPEC §7)
+    # set: session               # only needed to scope to one named set
+```
+
+See [`action.yml`](action.yml) for every input/output; it runs `chaff ci`
+(alias for `analyze --reporter=github --fail-on=<level> --summary`), which
+prints GitHub Actions annotations with **real file/line/col spans** (chaff
+findings carry byte-accurate positions from the markdown parse, SPEC §2 —
+unlike a tool whose findings are JSON-path locations into a schema) and a
+job-summary table (chaff%, resident tokens, per-tier finding counts)
+directly, in one step — no second live pass needed to build the summary.
 
 ## Why
 
@@ -51,18 +90,44 @@ not measure. chaff is built the other way around:
 - **Zero LLM, zero network** — the same input produces byte-identical output
   on every OS, every run. CI-safe by construction.
 
-## The honest launch plan
+**This is a SHARP TOOL — one job, done deterministically, not a flagship
+product:** no dashboard, no accounts, no roadmap of adjacent features. It
+tells you what's resident, what's on-demand, and which of that is backed by
+evidence rather than opinion — nothing else. See Non-goals and Limitations
+below for what it deliberately does not attempt.
 
-The measured tier — paired evals with committed evidence artifacts behind
-every enforced behavioral rule — lands at **M5**. The launch headline this
-README will carry, per [SPEC §8](docs/SPEC.md):
+## The honest rule count
 
-> "3 of 15 rules are measured. 6 are structural facts. 6 are labeled
-> heuristics that say so in every line of output. We would rather ship 3
-> measured rules than 15 asserted ones."
+chaff ships **17 rule ids today, zero of them measured.**
 
-Until M5, chaff ships structural facts and labeled heuristics only, and says
-so on every page and in every reporter line.
+| Tier | Evidence | Count | What it means |
+|---|---|---|---|
+| enforced | structural | 6 | Deterministic facts about the artifact (a broken `@`-import, MEMORY.md past the read limit, a schema/description mismatch). No behavioral claim, so no eval is needed — they fail a build by default. |
+| heuristic | unmeasured | 8 | Real, running detectors (duplication, staleness, cache-unfriendly ordering, non-routing-shaped descriptions, narrative sections). Labeled `unmeasured` in every reporter line, excluded from the chaff score, and **never** fail a build by default. |
+| heuristic | unmeasured (planned) | 3 | `plannedMeasured: true` registry entries with **no detector implemented at all** — `chaff explain` shows their claim and says so plainly. Their evals are designed (SPEC §8: 3 arms, ≥12-item battery, seeded bootstrap admission test) but **not yet run**; running them costs real API spend and is gated behind approval. If a battery passes, that rule flips to tier `enforced`, evidence `measured`, with the committed run attached. If it fails, the rule goes to the graveyard instead — the count is never padded. |
+
+Until M5 lands, chaff ships structural facts and labeled heuristics only,
+and says so on every page and in every reporter line.
+
+## Prior art: Claude Code's `/doctor`
+
+Claude Code's own `/doctor` trim check (v2.1.206+) proposes trims for a
+checked-in CLAUDE.md — a genuinely useful, zero-setup tool, named here
+honestly rather than pretending chaff is the first thing to look at this
+problem.
+
+| | `/doctor` trim check | chaff |
+|---|---|---|
+| Method | Interactive, model-driven judgment call | Deterministic static analysis, zero LLM |
+| Reproducible | No — same file, different session, can propose different trims | Yes — byte-identical output for byte-identical input, every OS, every run |
+| Where it runs | Inside a live Claude Code session | CLI, CI (GitHub Action), or a browser tab — same core, three surfaces, proven byte-identical (isomorphism eval) |
+| Scope | Claude Code CLAUDE.md only | CLAUDE.md, AGENTS.md, system prompts, skill/subagent files, tool schemas — any harness (`--harness generic` for undocumented ones) |
+| Evidence | None produced | Every enforced finding is a committed, machine-checkable fact; measured rules (once M5 lands) ship a reproducible eval artifact behind the claim |
+
+Complementary, not competing: if `/doctor` already works for your workflow,
+keep using it alongside chaff's CI gate — one is an interactive nudge inside
+a session, the other is a deterministic, artifact-producing gate that runs
+the same way for every contributor and every PR.
 
 ## Web demo
 
@@ -81,7 +146,7 @@ Router, `output: "export"`). Run it yourself today:
   with a link straight to the one file that runs
   ([SECURITY.md](SECURITY.md#the-browser-only-privacy-claim-and-how-to-verify-it)
   has the full walkthrough). The `o200k_base` tokenizer's rank table —
-  the app's single largest asset — is dynamically imported *inside the
+  the app's largest asset — is dynamically imported *inside the
   Worker*, never in the landing bundle: **~980 KB gzipped (1.94 MB raw)**,
   measured by `pnpm --filter @chaff/web measure:worker` and asserted never
   to be statically referenced by any page.
@@ -96,15 +161,6 @@ Router, `output: "export"`). Run it yourself today:
   [SECURITY.md](SECURITY.md#the-reverse-threat-your-context-files-are-the-sensitive-input)
   for the general version of that risk.
 
-**Prior art.** Claude Code's own `/doctor` trim check (v2.1.206+) proposes
-trims for a checked-in CLAUDE.md. It is interactive, model-driven,
-unmeasured, Claude-Code-only, and produces no artifact. chaff is
-deterministic, CI-integrable, covers AGENTS.md and tool schemas, and ships
-(or, honestly, today, has specified and not yet run) the eval behind each
-enforced *behavioral* rule. Complementary tools, not competitors — if
-`/doctor` already works for your workflow, keep using it alongside chaff's
-CI gate.
-
 ## Non-goals
 
 No LLM anywhere in the product — not even an opt-in "explain" tier. No
@@ -113,6 +169,49 @@ applies only mechanical, span-local edits). No score without a named
 tokenizer. No enforced behavioral rule without a committed eval. No claim
 that a measured delta generalizes past the models it was measured on.
 
+## Limitations
+
+- **Static analysis only.** chaff cannot see how your harness actually
+  assembles context unless you feed it `--from-instructions-log` (Claude
+  Code's `InstructionsLoaded` hook log). Without it, residency is *modeled*
+  from documented rules, not observed.
+- **Measured deltas don't automatically transfer.** When M5 lands, each
+  measured rule's evidence is scoped to the named models and named battery
+  it was measured on — a rule admitted on `claude-haiku-4-5` stays labeled
+  with that model everywhere it appears, and never generalizes silently to
+  a model it wasn't run against.
+- **Token counts are ref-tokenizer estimates, unbanded, today.** The design
+  (SPEC §3 Decision 5) calls for a per-model calibration band and an opt-in
+  `--tokenizer anthropic:<model>` exact mode using Anthropic's free
+  `count_tokens` endpoint — that lands at M4 and **is not implemented in
+  this release**. Every number in `1.0.0-rc.1` is the `o200k_base` ref-token
+  count only.
+- **Load classification is doc-derived for `claude-code` and
+  declaration-only for everything else.** `--harness generic` never guesses
+  what's resident; an undeclared entry prints a note and is treated as
+  on-demand.
+- **No LLM means no genuine semantic understanding.** chaff matches
+  structural shapes (broken imports, near-duplicate shingles, missing
+  trigger words), not meaning. **False negatives are expected and
+  deliberately preferred over false positives** — a missed contradiction is
+  better than a false alarm that trains you to ignore the tool.
+
+## Exit codes
+
+Load-bearing for CI (SPEC §7). `1` vs `3` is deliberate: different owner,
+different fix — `1` is a decision for whoever maintains the *context files*
+(is this finding real? fix it, or adjust `--ignore`/`--fail-on`); `3` means a
+budget the team itself declared has been exceeded.
+
+| Code | Meaning | Who fixes it |
+|---|---|---|
+| 0 | Clean — no findings at/above the gate. | Nobody — nothing to do. |
+| 1 | Findings at/above the gate (`--fail-on`, default `enforced`). | Whoever owns the context file: fix the finding, or `--ignore`/`--fail-on` it deliberately if it's a false positive. |
+| 2 | Input/parse failure — a declared entry is missing or unreadable. A partial score is a wrong score, so none is printed. | Whoever owns the config/context files — fix the path or the file. |
+| 3 | Resident-token budget exceeded. Distinct from 1 on purpose. | Whoever owns the budget: move content on-demand, or raise the budget deliberately. |
+| 4 | Usage/config error (bad flag, invalid config, a budget with no model named, an unknown `--only`/`--ignore` rule id). | Whoever invoked chaff — fix the CLI call or the config. |
+| 5 | Internal error — a bug in chaff itself. | chaff's maintainer — please [report it](SECURITY.md#reporting-a-vulnerability). |
+
 ## Monorepo
 
 | Package | Purpose |
@@ -120,6 +219,9 @@ that a measured delta generalizes past the models it was measured on.
 | `chaff` | The published package: isomorphic core, node loaders, CLI. |
 | `@chaff/evidence` | Private eval runner + verifier for measured rules. Never published. Lands at M5. |
 | `apps/web` | [chaff.vercel.app](https://chaff.vercel.app) — same core, same Web Worker, nothing uploaded, zero server functions. |
+
+Root [`action.yml`](action.yml) is the published composite GitHub Action
+(`uses: jamessuuu/chaff@v1`), not a workspace package.
 
 ---
 

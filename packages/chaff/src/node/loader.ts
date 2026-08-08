@@ -96,7 +96,13 @@ export async function loadSets(opts: LoadSetOptions = {}): Promise<LoadedSets> {
     return { sets: [await loadPathsSet(opts.paths, cwd, opts)], config: null };
   }
 
-  const configPath = opts.config ?? (await findConfig(cwd));
+  // Resolve an explicit --config against the passed-in `cwd`, not Node's
+  // actual process.cwd() (which `loadConfig`'s internal path.resolve would
+  // otherwise fall back to for a relative path) — the CLI's io.cwd always
+  // equals process.cwd() so this never showed up there, but the programmatic
+  // API contract ("root" governs relative resolution) demands it, and the
+  // Action wiring (SPEC §5) now exercises an explicit --config directly.
+  const configPath = opts.config !== undefined ? path.resolve(cwd, opts.config) : await findConfig(cwd);
   if (configPath === null) {
     throw new ChaffError(
       "CONFIG_INVALID",

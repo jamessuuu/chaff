@@ -1,0 +1,86 @@
+name: release
+
+# Publishes `chaff` to npm (SPEC §4: the only published package) on a `v*`
+# tag push. NEVER run by this build — tags are pushed by James, not by an
+# automated commit, and this workflow is committed but has not been
+# triggered or dry-run against the real npm registry.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  # OIDC token for `npm publish --provenance` (SPEC §13 M7) — no long-lived
+  # npm token is exchanged for the signing identity itself; NPM_TOKEN below
+  # is still required for registry AUTH (npm's provenance and auth are
+  # separate concerns), scoped to publish-only.
+  id-token: write
+
+jobs:
+  release:
+    if: github.repository == 'jamessuuu/chaff'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: "https://registry.npmjs.org"
+
+      - run: pnpm install --frozen-lockfile
+
+      # The full five-stage gate, unabridged (SPEC §11/§12) — a release
+      # workflow that skips its own CI would defeat the point of the gate.
+      # Mirrors .github/workflows/ci.yml stage for stage rather than a
+      # subset, so a release can never be greener than an ordinary push.
+      - name: typecheck
+        run: pnpm typecheck
+      - name: lint
+        run: pnpm lint
+      - name: unit
+        run: pnpm test -- --project unit
+
+      - name: build web app
+        run: pnpm --filter @chaff/web build
+      - name: install playwright browsers
+        run: pnpm --filter @chaff/web exec playwright install --with-deps chromium
+      - name: e2e-smoke (playwright against the real static export)
+        run: pnpm --filter @chaff/web e2e:smoke
+      - name: zero-functions gate
+        run: pnpm ci:zero-functions
+      - name: brand drift
+        run: pnpm ci:brand-drift
+      - name: secret scan (fixtures/**)
+        run: pnpm ci:secret-scan
+
+      - name: eval
+        run: pnpm eval
+
+      # Publish-shape guards (SPEC §4/§13 M7): dist compiles, the packed
+      # tarball's exports/bin resolve to dist/, and a real `npm install
+      # <tarball>` + installed-bin smoke test proves the tarball works
+      # standalone before it ever reaches the registry.
+      - name: build
+        run: pnpm build
+      - name: pack-check
+        run: pnpm ci:pack-check
+
+      # The tag and package.json must agree — a tag typo must never publish
+      # the wrong version silently.
+      - name: verify tag matches package.json version
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VERSION=$(node -p "require('./packages/chaff/package.json').version")
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "tag $GITHUB_REF_NAME (version $TAG_VERSION) does not match packages/chaff/package.json version $PKG_VERSION" >&2
+            exit 1
+          fi
+
+      - name: publish chaff
+        working-directory: packages/chaff
+        run: pnpm publish --access public --provenance --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
