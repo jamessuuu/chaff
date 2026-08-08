@@ -1,33 +1,93 @@
 # Security
 
-> **Pre-release status.** chaff is under active build (M0–M1 of the milestone
-> plan in [docs/SPEC.md](docs/SPEC.md) §13). This document is a stub with the
-> committed threat topics as headings; each section is filled in at the
-> milestone that ships the surface it describes. The principles are already
-> binding on the code being written.
+chaff has no server, no API, and no network calls in the analysis path (SPEC
+§1/§5/§11). That is a design decision with security consequences worth
+stating explicitly rather than leaving implicit.
 
-## Browser-only privacy claim — lands at M6
+## The browser-only privacy claim, and how to verify it
 
-The web demo (`/analyze`) will run the same isomorphic core in a Web Worker in
-the visitor's browser. Nothing is uploaded; there are zero server functions and
-zero API routes by construction. This section will document how to verify that
-claim yourself (Network tab during an analysis, plus a link to the line of
-code), once the demo exists.
+`/analyze` runs the exact same isomorphic core the CLI runs, in a
+[Web Worker](https://developer.mozilla.org/docs/Web/API/Web_Workers_API),
+inside your browser tab. Paste text, or drop files or a folder — nothing is
+ever sent anywhere. There is no upload endpoint to send it to: the site has
+**zero server functions** (no route handlers, no middleware, no API routes —
+enforced by `apps/web/next.config.ts`'s `output: "export"` and re-verified
+in CI by `scripts/assert-zero-functions.mjs`, which checks both the source
+tree and the build artifacts for anything that would need a server).
 
-## No executable config — lands at M2
+**Verify it yourself, don't take our word for it:**
 
-`chaff.config.json` is canonical and contains no executable code — the web app
-parses configs, and a JS config would be an RCE surface. `.mjs`/`.ts` configs
-are accepted via dynamic import for CLI ergonomics only, never in the browser.
-This section will document the boundary once the config loader ships.
+1. Open your browser's DevTools → Network tab before you paste or drop
+   anything.
+2. Run an analysis on `/analyze`.
+3. Watch the Network tab. You will see the page's own static assets load
+   once, and — the first time you analyze something — one additional
+   JavaScript chunk load (the `o200k_base` tokenizer's rank table, ~980 KB
+   gzipped, fetched from this same site's own static assets, never from the
+   landing bundle — SPEC §10). You will **not** see any request fire
+   *because* you pasted or dropped something, and you will see zero
+   requests to any third-party host, ever.
+4. Read the code that runs: the entire analysis pipeline inside the Worker
+   is one file,
+   [`apps/web/src/app/analyze/worker.ts`](https://github.com/jamessuuu/chaff/blob/main/apps/web/src/app/analyze/worker.ts).
+   It imports `chaff/browser` (the same package the CLI imports) and posts
+   the result back to the page. There is no `fetch`, no `XMLHttpRequest`, no
+   `navigator.sendBeacon` — search the file if you don't believe the
+   sentence.
 
-## The reverse threat: your context files are the sensitive input — lands at M7
+This is also automated: `apps/web/e2e/analyze-worker.spec.ts` runs a real
+analysis in a real Chromium browser via Playwright and asserts that every
+network request fired during the run is a same-origin `GET` for a static
+asset — no cross-origin request, no request carrying a body. It runs in CI
+on every push.
 
-chaff's input is your CLAUDE.md, AGENTS.md, and tool definitions. Those files
-may contain proprietary detail, personal paths, or internal names. Review a
-`--json` result before pasting it into a public issue. This section will carry
-the full guidance (and the CI secret-scan over committed fixtures) when the
-case study and publish land.
+**CLI and GitHub Action.** The `chaff` CLI reads files you point it at and
+never makes a network call either, with one narrow, opt-in exception:
+`--tokenizer anthropic:<model>` sends text to Anthropic's `count_tokens`
+endpoint using your own API key, off by default, never used in CI or the
+browser (SPEC §3 Decision 5).
+
+## The no-executable-config decision
+
+`chaff.config.json` is the canonical config format and contains **no
+executable code** — it is Zod-parsed JSON, unknown keys rejected
+(`packages/chaff/src/core/config.ts`). This is deliberate: the web app
+parses configs too (when you drop a folder that includes one), and a
+JavaScript config would be a remote-code-execution surface the moment
+untrusted config content reaches a browser tab. `.mjs`/`.ts` configs
+(`defineConfig()`) are accepted **only by the Node CLI**, via a real dynamic
+`import()`, for local ergonomics on files you already trust enough to run
+`node` against — never in the browser, never from a dropped file, never in
+CI's evidence-verification path.
+
+## The reverse threat: your context files are the sensitive input
+
+chaff's whole job is reading CLAUDE.md, AGENTS.md, MEMORY.md, skill and
+subagent files, and tool definitions — files that routinely contain
+internal project names, infrastructure details, client names, machine
+paths, and other detail you would not want in a public issue tracker. chaff
+does not redact anything for you: a `--json` result embeds the full text
+around every finding's span.
+
+**Before you paste a `chaff --json` result (or a screenshot of `chaff
+analyze` output) into a public GitHub issue, a Slack channel outside your
+org, or anywhere else outside your control: read it first.** This project's
+own case study exists because of exactly this risk — the committed fixtures
+under `fixtures/case-study/` are a **redacted derivative** of a real file,
+not the file itself (machine paths, hostnames, employer/client names, and
+email addresses replaced with obvious placeholders), and a CI secret-scan
+(`scripts/secret-scan.mjs`) runs over `fixtures/**` on every push
+specifically to catch a regression back toward real identifying detail in
+that fixture. Apply the same discipline to your own output before you share
+it.
+
+## Typed error taxonomy, no stack traces
+
+Every user-facing failure is a `ChaffError` with one of a fixed set of codes
+(`ENTRY_UNREADABLE`, `SET_TOO_LARGE`, `BUDGET_MODEL_MISSING`,
+`CALIBRATION_MISSING`, `TOKENIZER_DOWNGRADED`, `CONFIG_INVALID`,
+`INTERNAL`) and a plain message — never a raw stack trace to the terminal
+or the browser (SPEC §12 Feasibility item 5).
 
 ## Reporting a vulnerability
 

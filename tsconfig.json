@@ -2,7 +2,9 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
-    "types": ["node"]
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": false
   },
-  "include": ["vitest.config.ts", "evals"]
+  "include": ["vitest.config.ts", "evals", "*.mjs", "scripts/**/*.mjs"]
 }

@@ -54,6 +54,8 @@ export {
 } from "./rules/registry.js";
 export { countRefTokens, REF_TOKENIZER } from "./tokens.js";
 export { MEMORY_BYTE_LIMIT, MEMORY_LINE_LIMIT } from "./memory.js";
+export { buildBrowserContextSet, type BrowserFile, type BuildBrowserSetOptions } from "./browser-loader.js";
+export { MAX_BROWSER_FILE_BYTES, MAX_IMPORT_HOPS, MAX_SET_BYTES, MAX_SET_ENTRIES } from "./limits.js";
 export type {
   ContextSet,
   Entry,

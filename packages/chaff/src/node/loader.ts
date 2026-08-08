@@ -33,12 +33,12 @@ import { findConfig, loadConfig } from "./config-loader.js";
 import { expandGlob, isGlobPattern } from "./glob.js";
 import { parseInstructionsLog } from "./hook-log.js";
 import { parse as parseYaml } from "yaml";
+import { MAX_IMPORT_HOPS, MAX_SET_BYTES, MAX_SET_ENTRIES } from "../core/limits.js";
 
-/** SPEC §9: this is a context set, not a codebase. */
-export const MAX_SET_ENTRIES = 500;
-export const MAX_SET_BYTES = 5 * 1024 * 1024;
-/** Documented Claude Code maximum import depth (SPEC Appendix). */
-export const MAX_IMPORT_HOPS = 4;
+// Re-exported for backward compatibility: existing importers of these three
+// constants from src/node/loader.js keep working (SPEC §9 limits now live
+// in src/core/limits.js so the browser loader shares the same numbers).
+export { MAX_IMPORT_HOPS, MAX_SET_BYTES, MAX_SET_ENTRIES };
 
 export interface LoadSetOptions {
   /** Base directory: config discovery + relative path resolution. Defaults to process.cwd(). */

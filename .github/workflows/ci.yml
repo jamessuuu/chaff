@@ -25,12 +25,23 @@ jobs:
         run: pnpm lint
       - name: unit
         run: pnpm test -- --project unit
-      - name: e2e-smoke
-        # Becomes real at M6 when apps/web exists (Playwright against the
-        # prerendered build, plus the zero-functions gate). Kept as an
-        # explicit no-op stage, not omitted, so the pipeline shape is stable
-        # from the first commit.
-        run: echo "e2e:smoke lands at M6 (apps/web). Stage intentionally green."
+
+      # e2e:smoke (M6, real): build the zero-functions static export, run
+      # Playwright against it, then the three build-artifact gates that only
+      # make sense once that build exists (SPEC §11/§12).
+      - name: build web app
+        run: pnpm --filter @chaff/web build
+      - name: install playwright browsers
+        run: pnpm --filter @chaff/web exec playwright install --with-deps chromium
+      - name: e2e-smoke (playwright against the real static export)
+        run: pnpm --filter @chaff/web e2e:smoke
+      - name: zero-functions gate
+        run: pnpm ci:zero-functions
+      - name: brand drift
+        run: pnpm ci:brand-drift
+      - name: secret scan (fixtures/**)
+        run: pnpm ci:secret-scan
+
       - name: eval
         run: pnpm eval
 

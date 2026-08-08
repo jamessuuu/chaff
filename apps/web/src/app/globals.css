@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/*
+ * Tailwind 4 config lives here, not in a tailwind.config.js (per BRAND-KIT /
+ * docs/DESIGN.md — binding). Palette: PAPER background, INK text/strokes,
+ * AMBER the one signal color, RULE hairlines. 0-2px radius, no gradients, no
+ * glow, no dark chrome, no webfont — system font stacks only.
+ */
+@theme {
+  --color-paper: #faf7f2;
+  --color-ink: #1a1712;
+  --color-amber: #b45309;
+  --color-amber-soft: #fdf1e4;
+  --color-rule: #e4ddd3;
+  --font-mono-house: ui-monospace, "SF Mono", "Cascadia Code", "Consolas", monospace;
+  --font-sans-house: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius-brand: 2px;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans-house);
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+pre,
+kbd,
+.font-house-mono {
+  font-family: var(--font-mono-house);
+}
+
+::selection {
+  background: var(--color-amber-soft);
+  color: var(--color-ink);
+}
+
+a {
+  text-underline-offset: 3px;
+}

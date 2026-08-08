@@ -6,6 +6,7 @@
 export {
   RULESET_VERSION,
   getRule,
+  getRuleOrNull,
   rules,
   type RuleMeta,
   type RuleEvidence,

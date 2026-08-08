@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .next/
+out/
 coverage/
 *.tsbuildinfo
 .env
@@ -9,3 +10,6 @@ coverage/
 .vercel/
 .chaff/
 .DS_Store
+playwright-report/
+test-results/
+next-env.d.ts

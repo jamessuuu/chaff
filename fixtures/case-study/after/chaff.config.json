@@ -1,0 +1,15 @@
+{
+  "harness": "claude-code",
+  "sets": {
+    "case-study": {
+      "model": "claude-opus-5",
+      "entries": [
+        { "path": "CLAUDE.md" },
+        { "path": "MEMORY.md" },
+        { "path": ".claude/rules/*.md" }
+      ]
+    }
+  },
+  "failOn": "enforced",
+  "today": "auto"
+}
