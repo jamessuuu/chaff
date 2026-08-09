@@ -6,7 +6,7 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Failure modes",
-  description: "What chaff does when an entry is missing, a schema is malformed, or a run goes wrong — the exit code for each.",
+  description: "What chaff does when an entry is missing, a schema is malformed, or a run goes wrong: the exit code for each.",
 };
 
 interface Row {
@@ -19,8 +19,8 @@ const ROWS: Row[] = [
     situation: "A declared entry is missing or unreadable",
     contract: (
       <>
-        Exit 2, no score printed. A partial score is a wrong score — chaff would rather tell you nothing
-        than tell you a number computed from an incomplete set.
+        Exit 2, no score printed. A partial score is a wrong score, so chaff would rather tell you
+        nothing than tell you a number computed from an incomplete set.
       </>
     ),
   },
@@ -28,7 +28,7 @@ const ROWS: Row[] = [
     situation: "A glob matches nothing",
     contract: (
       <>
-        A warning, with the pattern echoed back — not an error. An empty{" "}
+        A warning, with the pattern echoed back, not an error. An empty{" "}
         <code className="font-house-mono">.claude/rules/</code> directory is normal, not a mistake.
       </>
     ),
@@ -59,7 +59,7 @@ const ROWS: Row[] = [
   {
     situation: "An @-import sits inside a code span or fenced code block",
     contract: (
-      <>Not an import — matches Claude Code&rsquo;s own documented behavior. Pinned by fixture both ways.</>
+      <>Not an import. Matches Claude Code&rsquo;s own documented behavior. Pinned by fixture both ways.</>
     ),
   },
   {
@@ -67,7 +67,7 @@ const ROWS: Row[] = [
     contract: (
       <>
         Resolved and materialized, but marked <code className="font-house-mono">external: true</code> and
-        counted separately from the resident total — Claude Code gates these behind an approval dialog, so
+        counted separately from the resident total. Claude Code gates these behind an approval dialog, so
         they may not actually be resident in practice.
       </>
     ),
@@ -95,7 +95,7 @@ const ROWS: Row[] = [
     contract: (
       <>
         Falls back to <code className="font-house-mono">o200k_base</code>, with a printed downgrade line
-        and a non-zero warning count — never a silent substitution.
+        and a non-zero warning count. Never a silent substitution.
       </>
     ),
   },
@@ -116,7 +116,7 @@ const ROWS: Row[] = [
     situation: "Same input, different OS (CRLF/BOM/path separators)",
     contract: (
       <>
-        Identical findings and identical byte offsets after normalization — pinned by the determinism
+        Identical findings and identical byte offsets after normalization, pinned by the determinism
         eval.
       </>
     ),
@@ -137,7 +137,7 @@ export default function FailureModesPage(): React.JSX.Element {
     <DocsPage
       current="/docs/failure-modes"
       title="Failure modes"
-      dek="The ugly paths, named on purpose (SPEC §9) — what chaff does when an input is bad, ambiguous, or missing, rather than guessing quietly."
+      dek="The ugly paths, named on purpose (SPEC §9): what chaff does when an input is bad, ambiguous, or missing, rather than guessing quietly."
     >
       <section>
         <ul className="grid gap-4">
@@ -155,7 +155,7 @@ export default function FailureModesPage(): React.JSX.Element {
         <p className="mt-3 leading-relaxed text-ink/85">
           Load-bearing for CI. <code className="font-house-mono">1</code> and{" "}
           <code className="font-house-mono">3</code> look similar (both mean &ldquo;something is
-          wrong&rdquo;) but are deliberately distinct — different owner, different fix.
+          wrong&rdquo;) but are deliberately distinct: different owner, different fix.
         </p>
         <table className="mt-3 w-full text-sm">
           <thead>
@@ -166,7 +166,7 @@ export default function FailureModesPage(): React.JSX.Element {
             </tr>
           </thead>
           <tbody className="align-top">
-            <ExitRow code="0" meaning="Clean — no findings at or above the gate." owner="Nobody — nothing to do." />
+            <ExitRow code="0" meaning="Clean. No findings at or above the gate." owner="Nobody. Nothing to do." />
             <ExitRow
               code="1"
               meaning="Findings at/above the gate (--fail-on, default enforced)."
@@ -174,7 +174,7 @@ export default function FailureModesPage(): React.JSX.Element {
             />
             <ExitRow
               code="2"
-              meaning="Input/parse failure — a declared entry is missing or unreadable."
+              meaning="Input/parse failure. A declared entry is missing or unreadable."
               owner="Whoever owns the config or context files: fix the path or the file."
             />
             <ExitRow
@@ -184,15 +184,15 @@ export default function FailureModesPage(): React.JSX.Element {
             />
             <ExitRow
               code="4"
-              meaning="Usage/config error — bad flag, invalid config, a budget with no model named, an unknown rule id."
+              meaning="Usage/config error: bad flag, invalid config, a budget with no model named, an unknown rule id."
               owner="Whoever invoked chaff: fix the CLI call or the config."
             />
             <ExitRow
               code="5"
-              meaning="Internal error — a bug in chaff itself."
+              meaning="Internal error. A bug in chaff itself."
               owner={
                 <>
-                  chaff&rsquo;s maintainer — please{" "}
+                  chaff&rsquo;s maintainer. Please{" "}
                   <a
                     href={`${SITE.repoUrl}/blob/main/SECURITY.md`}
                     className="underline decoration-rule hover:text-amber"

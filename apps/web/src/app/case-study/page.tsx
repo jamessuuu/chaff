@@ -9,7 +9,7 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Case study",
-  description: "chaff run on a real, redacted CLAUDE.md — before, the fix, and after — reproducible from the committed fixtures.",
+  description: "chaff run on a real, redacted CLAUDE.md: before, the fix, and after, reproducible from the committed fixtures.",
 };
 
 function fmt(n: number): string {
@@ -25,7 +25,7 @@ function allFindings(result: Result): Finding[] {
 }
 
 /**
- * Line count of the committed `before/CLAUDE.md` fixture — read from the
+ * Line count of the committed `before/CLAUDE.md` fixture, read from the
  * real analyzer's own `profile.entries[].lines`, not hand-typed, so this
  * number can never drift from the fixture the way the old hardcoded "231"
  * did (the real file is 233 lines; see CHANGELOG for the fix).
@@ -55,8 +55,8 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
       <h1 className="text-3xl font-semibold tracking-tight">Case study</h1>
       <p className="mt-4 max-w-2xl leading-relaxed text-ink/80">
         chaff run on a real operator&rsquo;s Claude Code context ({beforeLines} lines, resident on every session
-        on that machine) — before, the fix, and after. Receipts, not a mockup: every number below is computed
-        at build time by the real analyzer against the committed fixtures — the same result the CLI would
+        on that machine): before, the fix, and after. Receipts, not a mockup. Every number below is computed
+        at build time by the real analyzer against the committed fixtures, the same result the CLI would
         print, reproducible from a clean clone.
       </p>
 
@@ -67,8 +67,8 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
           hostnames, employer/client names, and email addresses have been replaced with obvious
           placeholders (<code className="font-house-mono">&lt;USER&gt;</code>,{" "}
           <code className="font-house-mono">CLIENT WORK</code>, <code className="font-house-mono">Acme Ops</code>
-          , …); the technical substance — the failure-mode archaeology, the structure, the token weight —
-          is preserved so the findings below are real, not staged. Both files are committed under{" "}
+          , and so on). The technical substance, the failure-mode archaeology, the structure, the token
+          weight, is preserved so the findings below are real, not staged. Both files are committed under{" "}
           <a
             href={`${SITE.repoUrl}/tree/main/fixtures/case-study`}
             className="underline decoration-rule hover:text-amber"
@@ -103,7 +103,7 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
         <h2 className="text-xl font-semibold">The fix</h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-ink/80">
           The single largest resident chunk was ~110 lines of Chrome/Agent-Browser failure-mode
-          archaeology — mechanisms, root causes, verified-N-of-3 notes — paid for on <em>every</em> turn,
+          archaeology (mechanisms, root causes, verified-N-of-3 notes) paid for on <em>every</em> turn,
           including the vast majority of sessions that never touch a browser tool. The fix: keep one
           routing line resident (which MCP path to use, and when) and move the archaeology into{" "}
           <code className="font-house-mono">.claude/rules/browser-control-troubleshooting.md</code> scoped
@@ -111,14 +111,14 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
           browser tooling is actually in play. This is the exact shape of the flagship candidate rule,{" "}
           <Link href="/rules/resident.on-demand-knowledge" prefetch={false} className="underline decoration-rule hover:text-amber">
             resident.on-demand-knowledge
-          </Link>{" "}
-          — demonstrated here by the profiler&rsquo;s real numbers, even though that specific rule is not
+          </Link>
+          , demonstrated here by the profiler&rsquo;s real numbers, even though that specific rule is not
           yet measured (see below).
         </p>
         <p className="mt-3 max-w-2xl leading-relaxed text-ink/80">
           A second, unrelated problem in the same file: <code className="font-house-mono">MEMORY.md</code>{" "}
           had grown into inlined notes instead of an index of links, past the documented 200-line read
-          limit — the tail was being cut and silently never reaching the model, which is exactly what{" "}
+          limit. The tail was being cut and silently never reaching the model, which is exactly what{" "}
           <Link href="/rules/memory.index-over-read-limit" prefetch={false} className="underline decoration-rule hover:text-amber">
             memory.index-over-read-limit
           </Link>{" "}
@@ -129,7 +129,7 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
 
       <section className="mt-14">
         <h2 className="text-xl font-semibold">
-          Findings — before ({String(beforeFindings.length)})
+          Findings: before ({String(beforeFindings.length)})
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">
           Pinned <code className="font-house-mono">--today {CASE_STUDY_TODAY}</code>. Reproduce with{" "}
@@ -157,13 +157,13 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
         )}
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/70">
           <strong>chaff% still reads 0.0%</strong> on this file, and the reason is not the one you would
-          guess. Four of the five findings above are tier <strong>heuristic</strong> — believed, not
+          guess. Four of the five findings above are tier <strong>heuristic</strong>: believed, not
           measured, and excluded from the score by design; their {fmt(unverified)} resident ref tokens
           show up in the <code className="font-house-mono">UNVERIFIED</code> line instead. But the fifth,{" "}
           <Link href="/rules/memory.index-over-read-limit" prefetch={false} className="underline decoration-rule hover:text-amber">
             memory.index-over-read-limit
           </Link>
-          , <strong>is enforced</strong> — and still contributes nothing to chaff%, because its span
+          , <strong>is enforced</strong>, and still contributes nothing to chaff%, because its span
           anchors on the <code className="font-house-mono">MEMORY.md</code> content past the read limit,
           which by definition was never resident to begin with (it is counted in{" "}
           <code className="font-house-mono">DROPPED</code>, not <code className="font-house-mono">
@@ -171,7 +171,7 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
           </code>
           ). An enforced finding with zero effect on chaff% is Decision 6 working as designed, not a bug:
           the numerator only ever counts resident tokens under an enforced span. &ldquo;0% chaff&rdquo; is
-          not the same claim as &ldquo;clean file&rdquo; either way — read the{" "}
+          not the same claim as &ldquo;clean file&rdquo; either way. Read the{" "}
           <Link href="/docs/concepts" prefetch={false} className="underline decoration-rule hover:text-amber">
             concepts page
           </Link>{" "}
@@ -181,7 +181,7 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
 
       <section className="mt-14">
         <h2 className="text-xl font-semibold">
-          Findings — after ({String(afterFindings.length)})
+          Findings: after ({String(afterFindings.length)})
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">
           Same analyzer, same rules, the fixed fixture at{" "}
@@ -195,7 +195,7 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
         </p>
         {afterFindings.length === 0 ? (
           <p className="mt-4 border border-rule rounded-[var(--radius-brand)] bg-white/50 p-4 text-sm text-ink/70">
-            Clean — 0 findings, {fmt(afterTokens)} resident ref tok.
+            Clean: 0 findings, {fmt(afterTokens)} resident ref tok.
           </p>
         ) : (
           <ul className="mt-4 grid gap-3">
@@ -210,7 +210,7 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
         <h2 className="text-xl font-semibold">What&rsquo;s not here yet</h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-ink/80">
           The SPEC&rsquo;s original notes on this file also name a superseded-instruction scar (an entry
-          corrected in place instead of removed) and a resident/on-demand knowledge split — both map to
+          corrected in place instead of removed) and a resident/on-demand knowledge split. Both map to
           planned measured rules (
           <Link href="/rules/contradiction.superseded-instruction" prefetch={false} className="underline decoration-rule hover:text-amber">
             contradiction.superseded-instruction
@@ -219,7 +219,7 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
           <Link href="/rules/resident.on-demand-knowledge" prefetch={false} className="underline decoration-rule hover:text-amber">
             resident.on-demand-knowledge
           </Link>
-          ) that have no detector yet. This build ships zero measured rules — see{" "}
+          ) that have no detector yet. This build ships zero measured rules. See{" "}
           <Link href="/rules" prefetch={false} className="underline decoration-rule hover:text-amber">
             the rule catalog
           </Link>{" "}

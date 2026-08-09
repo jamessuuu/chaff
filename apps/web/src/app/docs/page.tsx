@@ -25,7 +25,7 @@ pnpm install
 pnpm --filter chaff build`}</code>
         </pre>
         <p className="mt-2 text-sm text-ink/60">
-          chaff is pre-release and not on npm yet — this workspace-local build is the only way to run it
+          chaff is pre-release and not on npm yet, so this workspace-local build is the only way to run it
           today. See{" "}
           <Link href="/docs/quickstart" prefetch={false} className="underline decoration-rule hover:text-amber">
             the quickstart
@@ -55,7 +55,7 @@ pnpm --filter chaff build`}</code>
           <DocLink
             href="/docs/admission-pipeline"
             label="Rule admission pipeline"
-            desc="SPEC §8 — how a heuristic becomes a measured, enforced rule. Specified in full; not yet run in this build."
+            desc="SPEC §8: how a heuristic becomes a measured, enforced rule. Specified in full; not yet run in this build."
           />
           <DocLink
             href="/docs/failure-modes"
@@ -76,7 +76,7 @@ pnpm --filter chaff build`}</code>
           <Link href="/rules" prefetch={false} className="underline decoration-rule hover:text-amber">
             The rule catalog
           </Link>{" "}
-          is generated at build time from the committed registry — every id, tier, evidence kind, claim,
+          is generated at build time from the committed registry: every id, tier, evidence kind, claim,
           and fix, including the graveyard.{" "}
           <Link href="/case-study" prefetch={false} className="underline decoration-rule hover:text-amber">
             The case study

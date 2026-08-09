@@ -39,7 +39,7 @@ export default function RuleTiersPage(): React.JSX.Element {
               </td>
               <td className="py-3 leading-relaxed text-ink/85">
                 Fails a build by default (<code className="font-house-mono">--fail-on enforced</code>).
-                Backed by either a structural fact or a measured eval — never by belief alone.
+                Backed by either a structural fact or a measured eval, never by belief alone.
               </td>
             </tr>
             <tr>
@@ -70,7 +70,7 @@ export default function RuleTiersPage(): React.JSX.Element {
                 <EvidenceBadge evidence="structural" />
               </td>
               <td className="py-3 leading-relaxed text-ink/85">
-                A deterministic fact about the artifact — a broken <code className="font-house-mono">@</code>
+                A deterministic fact about the artifact: a broken <code className="font-house-mono">@</code>
                 -import, content past a documented read limit, a schema/description mismatch. Asserts
                 nothing about model behavior, so it needs no eval. Always tier <strong>enforced</strong>.
               </td>
@@ -113,8 +113,8 @@ export default function RuleTiersPage(): React.JSX.Element {
           <strong>{String(rules.length)} rules</strong> total: <strong>{String(measured.length)}</strong>{" "}
           measured, <strong>{String(structural.length)}</strong> structural (both enforced),{" "}
           <strong>{String(heuristic.length)}</strong> heuristic, and{" "}
-          <strong>{String(planned.length)}</strong> planned-measured — heuristic placeholders for the
-          admission pipeline with no detector implemented yet. This page cannot drift from{" "}
+          <strong>{String(planned.length)}</strong> planned-measured (heuristic placeholders for the
+          admission pipeline with no detector implemented yet). This page cannot drift from{" "}
           <code className="font-house-mono">packages/chaff/src/core/rules/registry.ts</code> because it
           reads the same registry the CLI and{" "}
           <Link href="/rules" prefetch={false} className="underline decoration-rule hover:text-amber">
@@ -124,7 +124,7 @@ export default function RuleTiersPage(): React.JSX.Element {
         </p>
         <p className="mt-3">
           <Link href="/rules" prefetch={false} className="underline decoration-rule hover:text-amber">
-            Read every rule — id, tier, evidence, claim, fix →
+            Read every rule: id, tier, evidence, claim, fix →
           </Link>
         </p>
       </section>

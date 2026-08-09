@@ -14,7 +14,7 @@ export default function QuickstartPage(): React.JSX.Element {
     <DocsPage
       current="/docs/quickstart"
       title="Quickstart"
-      dek="Five minutes, ending in a real finding on a file you write yourself — not a canned demo."
+      dek="Five minutes, ending in a real finding on a file you write yourself, not a canned demo."
     >
       <Step n={1} title="Clone and build">
         <p className="leading-relaxed text-ink/85">
@@ -29,7 +29,7 @@ pnpm --filter chaff build`}</Code>
 
       <Step n={2} title="Write a small, deliberately imperfect CLAUDE.md">
         <p className="leading-relaxed text-ink/85">
-          In a scratch directory (not this repo — anywhere is fine), create two files: a{" "}
+          In a scratch directory (not this repo, anywhere is fine), create two files: a{" "}
           <code className="font-house-mono">CLAUDE.md</code> with one import that points at nothing and
           one version number in prose, plus the one doc it does import.
         </p>
@@ -49,7 +49,7 @@ cat > docs/style.md <<'EOF'
 Use imperative sentences.
 EOF`}</Code>
         <p className="leading-relaxed text-ink/85">
-          <code className="font-house-mono">docs/missing.md</code> is never created — that is the point.
+          <code className="font-house-mono">docs/missing.md</code> is never created. That is the point.
         </p>
       </Step>
 
@@ -60,7 +60,7 @@ EOF`}</Code>
   CLAUDE.md`}</Code>
         <p className="leading-relaxed text-ink/85">
           <code className="font-house-mono">chaff init</code> writes{" "}
-          <code className="font-house-mono">chaff.config.json</code> by discovery — it found one entry
+          <code className="font-house-mono">chaff.config.json</code> by discovery. It found one entry
           point (this directory&rsquo;s <code className="font-house-mono">CLAUDE.md</code>) and declared
           it as the <code className="font-house-mono">session</code> set, harness{" "}
           <code className="font-house-mono">claude-code</code>, gate{" "}
@@ -70,7 +70,7 @@ EOF`}</Code>
 
       <Step n={4} title="Analyze">
         <Code>{`node /path/to/chaff/packages/chaff/dist/cli/main.js analyze --today 2026-08-09`}</Code>
-        <p className="leading-relaxed text-ink/85">Real output — nothing here is invented:</p>
+        <p className="leading-relaxed text-ink/85">Real output. Nothing here is invented:</p>
         <Code>{`chaff · set "session" · o200k_base
 
 RESIDENT   41 ref tok (o200k_base) · 2 files
@@ -88,7 +88,7 @@ FINDINGS (2)
 exit code: 1`}</Code>
         <p className="leading-relaxed text-ink/85">
           Exit code 1 because the default gate (<code className="font-house-mono">--fail-on enforced</code>
-          ) blocks on the one <strong>enforced</strong> finding —{" "}
+          ) blocks on the one <strong>enforced</strong> finding:{" "}
           <Link
             href="/rules/import.broken-target"
             prefetch={false}
