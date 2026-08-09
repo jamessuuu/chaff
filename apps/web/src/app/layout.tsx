@@ -7,11 +7,12 @@ import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const description = SITE.tagline;
+const TITLE = `${SITE.name}: deterministic static analysis for agent context files`;
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://chaff-xi.vercel.app"),
   title: {
-    default: `${SITE.name} — deterministic static analysis for agent context files`,
+    default: TITLE,
     template: `%s · ${SITE.name}`,
   },
   description,
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
     other: [{ rel: "mask-icon", url: "/brand/icon-maskable.svg", color: "#B45309" }],
   },
   openGraph: {
-    title: `${SITE.name} — deterministic static analysis for agent context files`,
+    title: TITLE,
     description,
     url: "https://chaff-xi.vercel.app",
     siteName: SITE.name,
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE.name} — deterministic static analysis for agent context files`,
+    title: TITLE,
     description,
     images: ["/brand/og.png"],
   },

@@ -106,7 +106,7 @@ export async function loadSets(opts: LoadSetOptions = {}): Promise<LoadedSets> {
   if (configPath === null) {
     throw new ChaffError(
       "CONFIG_INVALID",
-      "no chaff.config.{json,mjs,ts} found and no paths given — run `chaff init` or pass file paths"
+      "no chaff.config.{json,mjs,ts} found and no paths given. Run `chaff init` or pass file paths"
     );
   }
   const { config, configPath: absConfigPath } = await loadConfig(configPath);
@@ -261,7 +261,7 @@ async function loadFromInstructionsLog(
   const parsed = parseInstructionsLog(raw);
   if (!parsed.ok) {
     opts.onWarn?.(
-      `instructions log shape mismatch (${parsed.reason}) — falling back to modeled classification`
+      `instructions log shape mismatch (${parsed.reason}), falling back to modeled classification`
     );
     return null;
   }
@@ -339,13 +339,13 @@ async function materialize(args: MaterializeArgs): Promise<ContextSet> {
     if (entries.length > MAX_SET_ENTRIES) {
       throw new ChaffError(
         "SET_TOO_LARGE",
-        `set "${args.id}" exceeds ${String(MAX_SET_ENTRIES)} entries — this is a context set, not a codebase`
+        `set "${args.id}" exceeds ${String(MAX_SET_ENTRIES)} entries. This is a context set, not a codebase`
       );
     }
     if (totalBytes > MAX_SET_BYTES) {
       throw new ChaffError(
         "SET_TOO_LARGE",
-        `set "${args.id}" exceeds 5 MB — this is a context set, not a codebase`
+        `set "${args.id}" exceeds 5 MB. This is a context set, not a codebase`
       );
     }
   };

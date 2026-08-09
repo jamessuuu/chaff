@@ -4,10 +4,10 @@ RESIDENT   3,265 ref tok (o200k_base) · 5 files
   .claude/rules/style.md     10
   .mcp.json                  32
   CLAUDE.md                  41  (@imports 15 · html comments 15)
-  MEMORY.md               3,172  (205 lines — over the 200-line guide)
+  MEMORY.md               3,172  (205 lines, over the 200-line guide)
   skill descriptions ×1      10
 ON-DEMAND     54 ref tok (o200k_base) · 3 files
   .claude/rules/scoped.md         19
   .claude/skills/deploy/SKILL.md  18  (description 10 resident)
   docs/api.md                     17
-DROPPED       80 ref tok (o200k_base) — past a documented read limit, never loads
+DROPPED       80 ref tok (o200k_base), past a documented read limit, never loads

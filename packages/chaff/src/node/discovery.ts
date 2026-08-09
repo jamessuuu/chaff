@@ -122,7 +122,7 @@ export async function initConfig(
   if (!(opts.force ?? false) && (await isFile(configPath))) {
     throw new ChaffError(
       "CONFIG_INVALID",
-      "chaff.config.json already exists — edit it, or re-run with --force to overwrite"
+      "chaff.config.json already exists. Edit it, or re-run with --force to overwrite"
     );
   }
 
@@ -130,7 +130,7 @@ export async function initConfig(
   if (entries.length === 0) {
     throw new ChaffError(
       "CONFIG_INVALID",
-      "nothing to discover here — no CLAUDE.md, AGENTS.md, .claude/, or .mcp.json found"
+      "nothing to discover here: no CLAUDE.md, AGENTS.md, .claude/, or .mcp.json found"
     );
   }
 

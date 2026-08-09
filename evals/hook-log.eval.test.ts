@@ -74,7 +74,7 @@ describe("--from-instructions-log (Decision 4)", () => {
       "2026-08-08",
       "CLAUDE.md",
     ]);
-    expect(stderr).toContain("chaff: warning — instructions log shape mismatch");
+    expect(stderr).toContain("chaff: warning: instructions log shape mismatch");
     expect(stderr).toContain("falling back to modeled classification");
     expect(code).toBe(0);
     const set = parseResult(JSON.parse(stdout)).sets[0];

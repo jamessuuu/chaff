@@ -98,7 +98,7 @@ export function checkStaleDates(ctx: EntryRuleContext): Finding[] {
         "stale.date-reference",
         ctx.entry,
         spanOf(ctx, start, end),
-        `dated reference "${raw}" is ${String(ageDays)} days old (staleAfterDays ${String(STALE_AFTER_DAYS)}, today ${ctx.today}) — verify it is still true, then refresh or delete the date`,
+        `dated reference "${raw}" is ${String(ageDays)} days old (staleAfterDays ${String(STALE_AFTER_DAYS)}, today ${ctx.today}); verify it is still true, then refresh or delete the date`,
         sliceTokens(ctx, start, end)
       )
     );
@@ -123,7 +123,7 @@ export function checkVersionPins(ctx: EntryRuleContext): Finding[] {
         "stale.version-pin",
         ctx.entry,
         spanOf(ctx, start, end),
-        `pinned version "${raw}" in prose — build/version pins go stale silently; state the behavior or move the pin into tool-owned config`,
+        `pinned version "${raw}" in prose: build/version pins go stale silently; state the behavior or move the pin into tool-owned config`,
         sliceTokens(ctx, start, end)
       )
     );
@@ -193,7 +193,7 @@ export function checkEnumerationMismatch(ctx: EntryRuleContext): Finding[] {
         "count.enumeration-mismatch",
         ctx.entry,
         spanOf(ctx, start, end),
-        `prose says "${last.raw}" but the list that follows has ${String(itemCount)} item${itemCount === 1 ? "" : "s"} — the list changed and the sentence did not`,
+        `prose says "${last.raw}" but the list that follows has ${String(itemCount)} item${itemCount === 1 ? "" : "s"}: the list changed and the sentence did not`,
         sliceTokens(ctx, start, end)
       )
     );
@@ -225,7 +225,7 @@ export function checkCacheVolatile(ctx: EntryRuleContext): Finding[] {
         "cache.volatile-before-static",
         ctx.entry,
         spanOf(ctx, section.range.start, section.range.end),
-        `${label} carries ${String(markers)} volatile markers (dates/version pins) ahead of the static bulk — every edit here invalidates the prefix cache for the ~${String(pctBelow)}% of the file below it (cache reads bill at ~0.1×)`,
+        `${label} carries ${String(markers)} volatile markers (dates/version pins) ahead of the static bulk. Every edit here invalidates the prefix cache for the ~${String(pctBelow)}% of the file below it (cache reads bill at ~0.1×)`,
         sliceTokens(ctx, section.range.start, section.range.end)
       ),
     ];
@@ -248,7 +248,7 @@ export function checkSkillDescription(ctx: EntryRuleContext, description: string
         "skill.description-not-routing-shaped",
         ctx.entry,
         spanOf(ctx, 0, Math.min(ctx.entry.text.length, 1)),
-        "no frontmatter description — the description is the only resident part of a skill, and this one gives the router nothing to match on",
+        "no frontmatter description: the description is the only resident part of a skill, and this one gives the router nothing to match on",
         0
       ),
     ];
@@ -268,8 +268,8 @@ export function checkSkillDescription(ctx: EntryRuleContext, description: string
   }
   const message =
     description === ""
-      ? "no frontmatter description — the description is the only resident part of a skill, and this one gives the router nothing to match on"
-      : "description states no trigger condition (none of: use / when / whenever / before / after / trigger / invoke / load) — the router has nothing to match on";
+      ? "no frontmatter description: the description is the only resident part of a skill, and this one gives the router nothing to match on"
+      : "description states no trigger condition (none of: use / when / whenever / before / after / trigger / invoke / load): the router has nothing to match on";
   return [
     mkFinding(
       "skill.description-not-routing-shaped",
@@ -320,7 +320,7 @@ export function checkNarrativeSections(ctx: EntryRuleContext): Finding[] {
         "structure.narrative-section",
         ctx.entry,
         spanOf(ctx, section.range.start, section.range.end),
-        `${label} has ${String(sentences.length)} sentences and zero imperatives — narrative that costs resident tokens without directing behavior`,
+        `${label} has ${String(sentences.length)} sentences and zero imperatives: narrative that costs resident tokens without directing behavior`,
         sliceTokens(ctx, section.range.start, section.range.end)
       )
     );
@@ -420,7 +420,7 @@ export function checkToolDrift(
             "tool.schema-description-drift",
             entry,
             span,
-            `tool "${tool.name}": param \`${token}\` is documented in the description but absent from the input schema — the model is being taught an argument that will be rejected`,
+            `tool "${tool.name}": param \`${token}\` is documented in the description but absent from the input schema. The model is being taught an argument that will be rejected`,
             spanTokens
           )
         );
@@ -440,7 +440,7 @@ export function checkToolDrift(
             "tool.schema-description-drift",
             entry,
             span,
-            `tool "${tool.name}": required param \`${req}\` is absent from a description that documents its peers — the model is never told about an argument it must supply`,
+            `tool "${tool.name}": required param \`${req}\` is absent from a description that documents its peers. The model is never told about an argument it must supply`,
             spanTokens
           )
         );

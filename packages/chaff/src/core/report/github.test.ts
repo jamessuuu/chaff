@@ -40,7 +40,7 @@ describe("github reporter (SPEC §7: annotations + tier labeled in every line)",
     const out = formatGithub(result);
     expect(out).toContain("::error file=CLAUDE.md,line=1,col=5,endLine=1,endColumn=21");
     expect(out).toContain("title=chaff import.broken-target [enforced · structural · high]");
-    expect(out).toContain("[enforced · structural] @docs/missing.md — import target not found");
+    expect(out).toContain("[enforced · structural] @docs/missing.md: import target not found");
   });
 
   it("heuristic findings annotate as ::notice, labeled unmeasured", () => {

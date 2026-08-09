@@ -61,7 +61,7 @@ export async function loadConfig(configPath: string): Promise<LoadedConfig> {
     } catch (err) {
       throw new ChaffError(
         "CONFIG_INVALID",
-        `config is not valid JSON: ${configPath} — ${err instanceof Error ? err.message : "parse error"}`
+        `config is not valid JSON: ${configPath}: ${err instanceof Error ? err.message : "parse error"}`
       );
     }
   } else if (abs.endsWith(".mjs") || abs.endsWith(".ts")) {
@@ -71,7 +71,7 @@ export async function loadConfig(configPath: string): Promise<LoadedConfig> {
     } catch (err) {
       throw new ChaffError(
         "CONFIG_INVALID",
-        `cannot import config module: ${configPath} — ${err instanceof Error ? err.message.split("\n")[0] ?? "import failed" : "import failed"}` +
+        `cannot import config module: ${configPath}: ${err instanceof Error ? err.message.split("\n")[0] ?? "import failed" : "import failed"}` +
           (abs.endsWith(".ts")
             ? " (a .ts config needs a Node version with type stripping; chaff.config.json or .mjs always work)"
             : "")
@@ -80,7 +80,7 @@ export async function loadConfig(configPath: string): Promise<LoadedConfig> {
     if (mod.default === undefined) {
       throw new ChaffError(
         "CONFIG_INVALID",
-        `config module has no default export: ${configPath} — export default defineConfig({...})`
+        `config module has no default export: ${configPath}. Add: export default defineConfig({...})`
       );
     }
     raw = mod.default;

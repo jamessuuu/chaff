@@ -64,7 +64,7 @@ function residentBreakdown(set: SetResult): BreakdownLine[] {
     const parts: string[] = [];
     if (imported > 0) parts.push(`@imports ${fmt(imported)}`);
     if (e.commentTokens > 0) parts.push(`html comments ${fmt(e.commentTokens)}`);
-    if (e.lines > 200) parts.push(`${fmt(e.lines)} lines — over the 200-line guide`);
+    if (e.lines > 200) parts.push(`${fmt(e.lines)} lines, over the 200-line guide`);
     // Decision 4: ground-truthed residency is printed on every entry.
     if (e.origin === "hook-log") parts.push("origin hook-log");
     lines.push({
@@ -133,12 +133,12 @@ function profileSections(set: SetResult, tokenizer: string, listOnDemand: boolea
   }
   if (set.profile.dropped.tokens > 0) {
     lines.push(
-      `DROPPED    ${pad(set.profile.dropped.tokens)} ref tok (${tokenizer}) — past a documented read limit, never loads`
+      `DROPPED    ${pad(set.profile.dropped.tokens)} ref tok (${tokenizer}), past a documented read limit, never loads`
     );
   }
   if (set.profile.external.files > 0) {
     lines.push(
-      `EXTERNAL   ${pad(set.profile.external.tokens)} ref tok (${tokenizer}) · ${plural(set.profile.external.files, "file")} — imports outside the root, approval-gated, counted separately`
+      `EXTERNAL   ${pad(set.profile.external.tokens)} ref tok (${tokenizer}) · ${plural(set.profile.external.files, "file")}, imports outside the root, approval-gated, counted separately`
     );
   }
   return lines;
@@ -157,7 +157,7 @@ function formatSet(set: SetResult, tokenizer: string): string {
   );
   if (set.score.unverifiedTokens > 0) {
     lines.push(
-      `UNVERIFIED ${fmt(set.score.unverifiedTokens).padStart(width)} ref tok (${tokenizer}) flagged by heuristics — excluded from the score above`
+      `UNVERIFIED ${fmt(set.score.unverifiedTokens).padStart(width)} ref tok (${tokenizer}) flagged by heuristics, excluded from the score above`
     );
   }
   lines.push("");
@@ -178,7 +178,7 @@ function formatSet(set: SetResult, tokenizer: string): string {
     lines.push("");
     lines.push(`NOT ANALYZED (${String(set.notAnalyzed.length)})`);
     for (const n of set.notAnalyzed) {
-      lines.push(`  ${n.path} — ${n.reason}`);
+      lines.push(`  ${n.path}: ${n.reason}`);
     }
   }
 
@@ -205,7 +205,7 @@ export function formatProfile(result: Result): string {
       lines.push("");
       lines.push(`NOT ANALYZED (${String(set.notAnalyzed.length)})`);
       for (const n of set.notAnalyzed) {
-        lines.push(`  ${n.path} — ${n.reason}`);
+        lines.push(`  ${n.path}: ${n.reason}`);
       }
     }
     return lines.join("\n");

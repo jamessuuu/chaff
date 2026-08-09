@@ -228,8 +228,8 @@ describe("chaff profile / init / set flags (M2)", () => {
     );
     const c = capture(root);
     expect(await runCli(["analyze", "--today", "2026-08-08"], c.io)).toBe(0);
-    expect(c.err()).toContain("chaff: warning — glob matched no files: missing/*.md");
-    expect(c.err()).toContain("chaff: note — prompt.md: generic harness");
+    expect(c.err()).toContain("chaff: warning: glob matched no files: missing/*.md");
+    expect(c.err()).toContain("chaff: note: prompt.md: generic harness");
   });
 });
 
@@ -257,7 +257,7 @@ describe("chaff explain / ci / --fix / reporters (M3)", () => {
     const root = await makeRoot();
     const c = capture(root);
     expect(await runCli(["explain", "no.such-rule"], c.io)).toBe(4);
-    expect(c.err()).toContain("known rules:");
+    expect(c.err()).toContain("Known rules:");
   });
 
   it("--reporter github emits annotations; heuristics labeled in every line", async () => {

@@ -88,7 +88,7 @@
           "tier": "enforced",
           "evidence": "structural",
           "severity": "high",
-          "message": "@docs/absent.md — import target not found: docs/absent.md",
+          "message": "@docs/absent.md: import target not found: docs/absent.md",
           "file": "CLAUDE.md",
           "span": {
             "startLine": 4,
@@ -122,7 +122,7 @@
           "tier": "heuristic",
           "evidence": "unmeasured",
           "severity": "low",
-          "message": "dated reference \"2025-01-15\" is 570 days old (staleAfterDays 180, today 2026-08-08) — verify it is still true, then refresh or delete the date",
+          "message": "dated reference \"2025-01-15\" is 570 days old (staleAfterDays 180, today 2026-08-08); verify it is still true, then refresh or delete the date",
           "file": "CLAUDE.md",
           "span": {
             "startLine": 6,
@@ -143,7 +143,7 @@
           "tier": "heuristic",
           "evidence": "unmeasured",
           "severity": "low",
-          "message": "pinned version \"2.1.220\" in prose — build/version pins go stale silently; state the behavior or move the pin into tool-owned config",
+          "message": "pinned version \"2.1.220\" in prose: build/version pins go stale silently; state the behavior or move the pin into tool-owned config",
           "file": "CLAUDE.md",
           "span": {
             "startLine": 6,

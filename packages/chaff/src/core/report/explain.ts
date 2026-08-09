@@ -23,14 +23,14 @@ function wrap(text: string, width = 78, indent = "  "): string {
 function statusLine(rule: RuleMeta): string | null {
   if (rule.plannedMeasured === true) {
     return (
-      "planned measured rule — currently tier heuristic with NO committed eval; " +
+      "planned measured rule: currently tier heuristic with NO committed eval; " +
       "it reports nothing and gates nothing until its battery passes the SPEC §8 " +
       "admission test (M5). The tier flips only with the evidence committed."
     );
   }
   if (rule.tier === "heuristic") {
     return (
-      "heuristic: a behavioral claim we believe and have not measured — labeled " +
+      "heuristic: a behavioral claim we believe and have not measured, labeled " +
       "unmeasured in every reporter line, excluded from the chaff score, and never " +
       "fails a build by default."
     );

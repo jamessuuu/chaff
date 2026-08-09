@@ -59,7 +59,7 @@ export const rules: readonly RuleMeta[] = [
     claim:
       "An @-import chain returns to a file already on the chain; the loader breaks the cycle at first repeat, so the second visit is a no-op the author probably did not intend.",
     rationale:
-      "Import resolution counts each file once and breaks cycles at the first repeat (SPEC §9). The cyclic edge adds no content — it only obscures what actually loads.",
+      "Import resolution counts each file once and breaks cycles at the first repeat (SPEC §9). The cyclic edge adds no content; it only obscures what actually loads.",
     fix: "Remove the cyclic import edge (mechanical: remove the import line); keep imports a tree.",
   },
   {
@@ -68,7 +68,7 @@ export const rules: readonly RuleMeta[] = [
     evidence: "structural",
     severity: "high",
     claim:
-      "An @-import sits more than four hops from the declared file, past the documented maximum — its content silently never loads.",
+      "An @-import sits more than four hops from the declared file, past the documented maximum. Its content silently never loads.",
     rationale:
       'code.claude.com/docs/en/memory: imports have a "maximum depth of four hops". Content behind hop five fails silently.',
     fix: "Flatten the chain: import the deep file from a file within four hops, or inline the content.",
@@ -92,7 +92,7 @@ export const rules: readonly RuleMeta[] = [
     claim:
       "A tool description documents a parameter that its inputSchema does not declare, or a required schema parameter is missing from a description that documents its peers.",
     rationale:
-      "The schema is what the model can actually call; the description is what it reads. When they disagree, the model is being taught arguments that will be rejected, or never told about arguments it must supply. Matching contract: backtick-quoted snake_case/camelCase identifiers, tool names and schema enum values excluded; a forward-drift candidate (documented, absent from the schema) additionally requires an explicit adjacent parameter cue — \"the `X` parameter/argument/field/option/flag\", \"pass/set/use `X`\", \"`X` (required)\" — so a name mentioned only as a prose reference to another tool's convention is never flagged. False negatives are preferred over false positives (SPEC §12).",
+      "The schema is what the model can actually call; the description is what it reads. When they disagree, the model is being taught arguments that will be rejected, or never told about arguments it must supply. Matching contract: backtick-quoted snake_case/camelCase identifiers, tool names and schema enum values excluded; a forward-drift candidate (documented, absent from the schema) additionally requires an explicit adjacent parameter cue (\"the `X` parameter/argument/field/option/flag\", \"pass/set/use `X`\", \"`X` (required)\"), so a name mentioned only as a prose reference to another tool's convention is never flagged. False negatives are preferred over false positives (SPEC §12).",
     fix: "Make the description and inputSchema agree: add the missing property, or correct the documented name.",
   },
   {
@@ -102,7 +102,7 @@ export const rules: readonly RuleMeta[] = [
     severity: "high",
     claim: "The set's resident total exceeds its declared resident-token budget.",
     rationale:
-      "A budget is an assertion the team chose to enforce; exceeding it is exit 3, deliberately distinct from exit 1 — different fix, different owner (SPEC §7). Budgets are model-relative (Decision 5), so a budget with no model named is a config error.",
+      "A budget is an assertion the team chose to enforce; exceeding it is exit 3, deliberately distinct from exit 1 (different fix, different owner, SPEC §7). Budgets are model-relative (Decision 5), so a budget with no model named is a config error.",
     fix: "Move content on-demand (path-scoped rules, skills, topic files) or raise the budget deliberately.",
   },
 
@@ -113,7 +113,7 @@ export const rules: readonly RuleMeta[] = [
     evidence: "unmeasured",
     severity: "medium",
     claim:
-      "Two co-loading resident files contain near-duplicate sections (normalized 5-gram shingle similarity ≥ 0.8) — the same instruction paid for twice on every turn.",
+      "Two co-loading resident files contain near-duplicate sections (normalized 5-gram shingle similarity ≥ 0.8): the same instruction paid for twice on every turn.",
     rationale:
       "Duplicated doctrine drifts: one copy gets edited, the other keeps asserting the old rule. Believed harmful; not yet measured (SPEC §6).",
     fix: "Keep one canonical statement and delete the copy, or replace it with a one-line pointer.",
@@ -135,7 +135,7 @@ export const rules: readonly RuleMeta[] = [
     evidence: "unmeasured",
     severity: "low",
     claim:
-      "A dated claim in resident prose is older than 180 days (relative to --today) — it reads as current but probably is not.",
+      "A dated claim in resident prose is older than 180 days (relative to --today). It reads as current but probably is not.",
     rationale:
       "Instruction files accrete dated facts that keep loading long after they stop being true. Date-relative by construction: deterministic only with --today pinned (SPEC §9).",
     fix: "Re-verify the claim and refresh or delete the date; keep history in git, not in resident context.",
@@ -146,10 +146,10 @@ export const rules: readonly RuleMeta[] = [
     evidence: "unmeasured",
     severity: "low",
     claim:
-      "A pinned build/version string sits in resident prose — version pins go stale silently and then mislead.",
+      "A pinned build/version string sits in resident prose. Version pins go stale silently and then mislead.",
     rationale:
       "A version in prose (\"2.1.220\") is a fact with an expiry date and no expiry marking. Believed harmful; not yet measured.",
-    fix: "State the behavior, not the build number — or move the pin into a lockfile/config the tooling owns.",
+    fix: "State the behavior, not the build number, or move the pin into a lockfile/config the tooling owns.",
   },
   {
     id: "count.enumeration-mismatch",
@@ -159,7 +159,7 @@ export const rules: readonly RuleMeta[] = [
     claim:
       "Prose announces a count (\"three worlds\") that contradicts the list that follows it.",
     rationale:
-      "A wrong count means the list changed and the sentence did not — the model is told N and shown M. Promoted to structural once the extractor's false-positive rate is measured on the clean suite (SPEC §6).",
+      "A wrong count means the list changed and the sentence did not: the model is told N and shown M. Promoted to structural once the extractor's false-positive rate is measured on the clean suite (SPEC §6).",
     fix: "Update the count, or drop the number from the sentence so the list is the single source of truth.",
   },
   {
@@ -179,7 +179,7 @@ export const rules: readonly RuleMeta[] = [
     evidence: "unmeasured",
     severity: "medium",
     claim:
-      "A skill/subagent description states no trigger condition (none of: use / when / whenever / before / after / trigger / invoke / load) — and the description is the only resident part of the skill.",
+      "A skill/subagent description states no trigger condition (none of: use / when / whenever / before / after / trigger / invoke / load), and the description is the only resident part of the skill.",
     rationale:
       "The router sees only the description; a description that names no trigger gives the router nothing to match on. Believed harmful; not yet measured.",
     fix: "Rewrite the description as a routing rule: what the skill does + exactly when to use it.",
@@ -190,7 +190,7 @@ export const rules: readonly RuleMeta[] = [
     evidence: "unmeasured",
     severity: "low",
     claim:
-      "A resident section (3+ sentences, 40+ words) contains zero imperative sentences — narrative that costs tokens without directing behavior.",
+      "A resident section (3+ sentences, 40+ words) contains zero imperative sentences: narrative that costs tokens without directing behavior.",
     rationale:
       "Resident context should direct action; story-shaped sections pay rent every turn without issuing an instruction. Believed harmful; not yet measured.",
     fix: "Compress the narrative to the imperative rules it implies, or move it on-demand.",
@@ -206,7 +206,7 @@ export const rules: readonly RuleMeta[] = [
     claim:
       "A superseded instruction stays resident alongside its correction; with two contradictory rules loaded, the model may pick either.",
     rationale:
-      'code.claude.com/docs/en/memory: "If two rules contradict each other, Claude may pick one arbitrarily." Detector + committed eval land at M5 (SPEC §8) — until the admission test passes, this rule reports nothing and gates nothing.',
+      'code.claude.com/docs/en/memory: "If two rules contradict each other, Claude may pick one arbitrarily." Detector + committed eval land at M5 (SPEC §8); until the admission test passes, this rule reports nothing and gates nothing.',
     fix: "Delete the superseded statement; keep corrections in git history, not in resident context.",
   },
   {
@@ -218,7 +218,7 @@ export const rules: readonly RuleMeta[] = [
     claim:
       "Reference knowledge (archaeology, mechanisms, postmortems) rides resident when its operational residue is one line plus an on-demand file.",
     rationale:
-      "The flagship candidate (SPEC §10 case study). Detector + committed eval land at M5 — until the admission test passes, this rule reports nothing and gates nothing.",
+      "The flagship candidate (SPEC §10 case study). Detector + committed eval land at M5; until the admission test passes, this rule reports nothing and gates nothing.",
     fix: "Keep one routing line resident; move the knowledge to a path-scoped rule or topic file.",
   },
   {
@@ -230,7 +230,7 @@ export const rules: readonly RuleMeta[] = [
     claim:
       "Two tools in one set describe themselves so similarly the model cannot reliably choose between them.",
     rationale:
-      "Detector + committed eval land at M5 (SPEC §8) — until the admission test passes, this rule reports nothing and gates nothing.",
+      "Detector + committed eval land at M5 (SPEC §8); until the admission test passes, this rule reports nothing and gates nothing.",
     fix: "Differentiate the descriptions: name the distinct trigger for each tool, not the shared capability.",
   },
 ];

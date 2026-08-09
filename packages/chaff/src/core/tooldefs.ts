@@ -164,6 +164,6 @@ export function sniffToolDefs(text: string): SniffedToolDefs {
   return {
     shape: "unrecognized",
     reason:
-      "unrecognized JSON shape — expected an Anthropic tool array, an MCP tools/list result, an OpenAI function list, or .mcp.json server blocks; skipped, never guessed (SPEC §9)",
+      "unrecognized JSON shape: expected an Anthropic tool array, an MCP tools/list result, an OpenAI function list, or .mcp.json server blocks; skipped, never guessed (SPEC §9)",
   };
 }

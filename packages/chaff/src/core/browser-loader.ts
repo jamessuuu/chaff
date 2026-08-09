@@ -102,11 +102,11 @@ export function buildBrowserContextSet(
     if (entries.length > MAX_SET_ENTRIES) {
       throw new ChaffError(
         "SET_TOO_LARGE",
-        `set exceeds ${String(MAX_SET_ENTRIES)} entries — this is a context set, not a codebase`
+        `set exceeds ${String(MAX_SET_ENTRIES)} entries. This is a context set, not a codebase`
       );
     }
     if (totalBytes > MAX_SET_BYTES) {
-      throw new ChaffError("SET_TOO_LARGE", "set exceeds 5 MB — this is a context set, not a codebase");
+      throw new ChaffError("SET_TOO_LARGE", "set exceeds 5 MB. This is a context set, not a codebase");
     }
   };
 

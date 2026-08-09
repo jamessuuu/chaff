@@ -107,7 +107,7 @@ export function classifyEntry(harness: Harness, input: ClassifyInput): Classifie
     return {
       kind,
       load: "on-demand",
-      note: `${input.path}: generic harness, no declared load — counted on-demand (declare "load" to assert residency)`,
+      note: `${input.path}: generic harness, no declared load. Counted on-demand (declare "load" to assert residency)`,
     };
   }
   return { kind, load: claudeCodeLoad(input.path, kind, input), note: null };

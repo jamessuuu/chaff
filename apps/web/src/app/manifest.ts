@@ -9,7 +9,7 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "chaff — deterministic static analysis for agent context files",
+    name: "chaff: deterministic static analysis for agent context files",
     short_name: "chaff",
     description: SITE.tagline,
     start_url: "/",

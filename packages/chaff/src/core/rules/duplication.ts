@@ -52,7 +52,7 @@ function flag(later: SectionUnit, earlier: SectionUnit, similarity: number, rule
     ruleId,
     ctx.entry,
     makeSpan(ctx.entry.text, ctx.lineStarts, section.range.start, section.range.end),
-    `section ${label(later)} is a near-duplicate of ${where} (5-gram shingle similarity ${String(pct)}%) — the same instruction paid for twice`,
+    `section ${label(later)} is a near-duplicate of ${where} (5-gram shingle similarity ${String(pct)}%): the same instruction paid for twice`,
     countRefTokens(ctx.entry.text.slice(section.range.start, section.range.end))
   );
 }

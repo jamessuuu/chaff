@@ -45,7 +45,7 @@ export default async function RuleDetailPage({ params }: Props): Promise<React.J
           <p className="font-house-mono text-xs uppercase tracking-widest text-amber">Not yet measured</p>
           <p className="mt-2 text-ink/85">
             This is a planned measured rule (SPEC §8). It is currently tier <strong>heuristic</strong> with{" "}
-            <strong>no committed eval</strong> — it reports nothing and gates nothing until its battery
+            <strong>no committed eval</strong>. It reports nothing and gates nothing until its battery
             passes the recomputed admission test. Running that battery costs API spend and requires
             explicit approval; it is out of scope for this build. The tier flips to{" "}
             <strong>enforced</strong> / <strong>measured</strong> only when the evidence is committed to{" "}
@@ -56,7 +56,7 @@ export default async function RuleDetailPage({ params }: Props): Promise<React.J
 
       {rule.tier === "heuristic" && rule.plannedMeasured !== true && (
         <div className="mt-6 border border-rule rounded-[var(--radius-brand)] bg-white/40 p-4 text-sm leading-relaxed text-ink/80">
-          A behavioral claim we believe and have not measured — labeled unmeasured in every reporter line,
+          A behavioral claim we believe and have not measured. Labeled unmeasured in every reporter line,
           excluded from the chaff score, and never fails a build by default.
         </div>
       )}
@@ -85,7 +85,7 @@ export default async function RuleDetailPage({ params }: Props): Promise<React.J
 
       <section className="mt-10 border-t border-rule pt-6">
         <p className="font-house-mono text-xs text-ink/50">
-          chaff explain {rule.id} — same registry, offline, from the CLI.
+          chaff explain {rule.id}: same registry, offline, from the CLI.
         </p>
       </section>
     </div>

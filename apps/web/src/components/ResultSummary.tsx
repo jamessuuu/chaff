@@ -23,7 +23,7 @@ function SetSummary({ set, tokenizer }: { set: SetResult; tokenizer: string }): 
       </div>
       {set.score.unverifiedTokens > 0 && (
         <p className="text-sm text-ink/70">
-          {fmt(set.score.unverifiedTokens)} ref tok ({tokenizer}) flagged by heuristics — excluded from
+          {fmt(set.score.unverifiedTokens)} ref tok ({tokenizer}) flagged by heuristics, excluded from
           the chaff score above (Decision 6).
         </p>
       )}
@@ -33,7 +33,7 @@ function SetSummary({ set, tokenizer }: { set: SetResult; tokenizer: string }): 
           Findings ({String(set.findings.length)})
         </h3>
         {set.findings.length === 0 ? (
-          <p className="mt-3 text-sm text-ink/60">Clean — no findings in set &ldquo;{set.id}&rdquo;.</p>
+          <p className="mt-3 text-sm text-ink/60">Clean. No findings in set &ldquo;{set.id}&rdquo;.</p>
         ) : (
           <ul className="mt-3 grid gap-3">
             {set.findings.map((f, i) => (
@@ -51,7 +51,7 @@ function SetSummary({ set, tokenizer }: { set: SetResult; tokenizer: string }): 
           <ul className="mt-3 grid gap-2 text-sm text-ink/70">
             {set.notAnalyzed.map((n) => (
               <li key={n.path} className="font-house-mono">
-                {n.path} — {n.reason}
+                {n.path}: {n.reason}
               </li>
             ))}
           </ul>

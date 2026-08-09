@@ -73,7 +73,7 @@ function parseRuleList(flag: string, value: string | undefined): string[] | unde
     if (getRuleOrNull(id) === null) {
       throw new ChaffError(
         "CONFIG_INVALID",
-        `${flag}: unknown rule id "${id}" — run \`chaff explain <ruleId>\` with one of: ${knownRuleIds().join(", ")}`
+        `${flag}: unknown rule id "${id}". Run \`chaff explain <ruleId>\` with one of: ${knownRuleIds().join(", ")}`
       );
     }
   }
@@ -103,10 +103,10 @@ function loaderOptions(io: CliIo, options: SharedCliOptions, paths: string[]): L
     ...(options.model !== undefined ? { model: options.model } : {}),
     ...(budget !== undefined ? { budgetTokens: budget } : {}),
     onWarn: (msg) => {
-      io.stderr(`chaff: warning — ${msg}\n`);
+      io.stderr(`chaff: warning: ${msg}\n`);
     },
     onNote: (msg) => {
-      io.stderr(`chaff: note — ${msg}\n`);
+      io.stderr(`chaff: note: ${msg}\n`);
     },
   };
 }
@@ -129,7 +129,7 @@ function resolveToday(
   }
   if (configToday !== undefined && configToday !== "auto") return configToday;
   const today = systemToday();
-  io?.stderr(`chaff: note — date-relative rules use the system date ${today} (pass --today to pin)\n`);
+  io?.stderr(`chaff: note: date-relative rules use the system date ${today} (pass --today to pin)\n`);
   return today;
 }
 
@@ -180,7 +180,7 @@ async function runAnalyze(
     // describe the post-fix state.
     const outcome = await applyFixes(sets, result);
     for (const s of outcome.skipped) {
-      io.stderr(`chaff: note — fix skipped (${s.reason}): ${s.ruleId} in ${s.file}\n`);
+      io.stderr(`chaff: note: fix skipped (${s.reason}): ${s.ruleId} in ${s.file}\n`);
     }
     if (outcome.applied.length > 0) {
       const files = new Set(outcome.applied.map((a) => a.file)).size;
@@ -202,7 +202,7 @@ async function runAnalyze(
     if (summaryPath !== undefined && summaryPath !== "") {
       await appendFile(summaryPath, formatGithubSummary(result), "utf8");
     } else {
-      io.stderr("chaff: note — --summary set but GITHUB_STEP_SUMMARY is not; summary not written\n");
+      io.stderr("chaff: note: --summary set but GITHUB_STEP_SUMMARY is not; summary not written\n");
     }
   }
 
@@ -217,7 +217,7 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
   program
     .name("chaff")
     .description(
-      "Deterministic static analysis for agent context files — no LLM, no network."
+      "Deterministic static analysis for agent context files. No LLM, no network."
     )
     .version(CHAFF_VERSION)
     .exitOverride()
@@ -227,7 +227,7 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
     program
       .command("analyze")
       .description("profile + findings + score for the configured sets (or explicit paths)")
-      .argument("[paths...]", "context files — override the config sets")
+      .argument("[paths...]", "context files (override the config sets)")
   )
     .addOption(
       new Option("--fail-on <level>", "which findings fail the run (exit 1)").choices([
@@ -251,8 +251,8 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
   addSharedOptions(
     program
       .command("profile")
-      .description("resident/on-demand accounting only — no findings, no gate")
-      .argument("[paths...]", "context files — override the config sets")
+      .description("resident/on-demand accounting only, no findings, no gate")
+      .argument("[paths...]", "context files (override the config sets)")
   ).action(async (paths: string[], options: SharedCliOptions) => {
     const { sets, config } = await loadSets(loaderOptions(io, options, paths));
     const today = resolveTodayQuiet(options.today, config?.today);
@@ -286,14 +286,14 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
 
   program
     .command("explain")
-    .description("claim, tier, evidence kind, and fix recipe for a rule — offline, from the registry")
+    .description("claim, tier, evidence kind, and fix recipe for a rule (offline, from the registry)")
     .argument("<ruleId>", "rule id (e.g. import.broken-target)")
     .action((ruleId: string) => {
       const text = formatExplain(ruleId);
       if (text === null) {
         throw new ChaffError(
           "CONFIG_INVALID",
-          `unknown rule id "${ruleId}" — known rules: ${knownRuleIds().join(", ")}`
+          `unknown rule id "${ruleId}". Known rules: ${knownRuleIds().join(", ")}`
         );
       }
       io.stdout(text);
@@ -324,7 +324,7 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
       return err.exitCode === 0 ? 0 : 4;
     }
     if (err instanceof ChaffError) {
-      io.stderr(`chaff: error ${err.code} — ${err.message}\n`);
+      io.stderr(`chaff: error ${err.code}: ${err.message}\n`);
       switch (err.code) {
         case "ENTRY_UNREADABLE":
           return 2;
@@ -336,7 +336,7 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
           return 5;
       }
     }
-    io.stderr("chaff: error INTERNAL — unexpected failure (exit 5)\n");
+    io.stderr("chaff: error INTERNAL: unexpected failure (exit 5)\n");
     return 5;
   }
 }

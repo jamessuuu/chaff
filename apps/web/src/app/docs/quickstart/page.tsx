@@ -76,13 +76,13 @@ EOF`}</Code>
 RESIDENT   41 ref tok (o200k_base) · 2 files
   CLAUDE.md  41  (@imports 4)
 CHAFF      5 / 41 ref tok (o200k_base) = 12.2% · enforced findings only, spans deduped
-UNVERIFIED 5 ref tok (o200k_base) flagged by heuristics — excluded from the score above
+UNVERIFIED 5 ref tok (o200k_base) flagged by heuristics, excluded from the score above
 
 FINDINGS (2)
   import.broken-target  [enforced · structural · high]  resident  CLAUDE.md:4:5
-    @docs/missing.md — import target not found: docs/missing.md
+    @docs/missing.md: import target not found: docs/missing.md
   stale.version-pin  [heuristic · unmeasured · low]  resident  CLAUDE.md:6:19
-    pinned version "1.4.2" in prose — build/version pins go stale silently; state the behavior or
+    pinned version "1.4.2" in prose: build/version pins go stale silently; state the behavior or
     move the pin into tool-owned config
 
 exit code: 1`}</Code>

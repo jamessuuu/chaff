@@ -54,7 +54,7 @@ describe("text reporter (SPEC §7 shape, tokenizer honesty §11)", () => {
   it("prints rule id, tier, evidence, severity, and file:line:col per finding", () => {
     const out = formatText(analyze(setFor("see @docs/missing.md now\n", false), TODAY));
     expect(out).toContain("import.broken-target  [enforced · structural · high]  resident  CLAUDE.md:1:5");
-    expect(out).toContain("@docs/missing.md — import target not found: docs/missing.md");
+    expect(out).toContain("@docs/missing.md: import target not found: docs/missing.md");
   });
 
   it("always prints the absolute chaff numerator beside the percentage (Decision 6)", () => {

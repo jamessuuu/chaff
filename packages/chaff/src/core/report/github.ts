@@ -36,7 +36,7 @@ export function formatGithub(result: Result): string {
       lines.push(`::${command} ${props}::${escapeData(`[${f.tier} · ${f.evidence}] ${f.message}`)}`);
     }
     for (const n of set.notAnalyzed) {
-      lines.push(`::warning file=${escapeProp(n.path)}::${escapeData(`not analyzed — ${n.reason}`)}`);
+      lines.push(`::warning file=${escapeProp(n.path)}::${escapeData(`not analyzed: ${n.reason}`)}`);
     }
   }
   if (lines.length === 0) return "";

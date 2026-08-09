@@ -110,7 +110,7 @@ function analyzeOneSet(set: ContextSet, opts: AnalyzeOptions): SetResult {
   if (set.budget?.residentTokens !== undefined && set.model === undefined) {
     throw new ChaffError(
       "BUDGET_MODEL_MISSING",
-      `set "${set.id}" asserts a resident-token budget but names no model — add "model" to the set or pass --model`
+      `set "${set.id}" asserts a resident-token budget but names no model. Add "model" to the set or pass --model`
     );
   }
 
@@ -265,7 +265,7 @@ function buildBudgetFinding(
     "budget.resident-exceeded",
     anchor.entry,
     makeSpan(anchor.entry.text, lineStarts, 0, anchor.entry.text.length),
-    `set "${set.id}": resident total ${String(residentTokens)} ref tok (${REF_TOKENIZER}) exceeds the ${String(budget)}-token budget for ${set.model ?? "?"} by ${String(over)} — largest resident contributor anchored here`,
+    `set "${set.id}": resident total ${String(residentTokens)} ref tok (${REF_TOKENIZER}) exceeds the ${String(budget)}-token budget for ${set.model ?? "?"} by ${String(over)}. Largest resident contributor anchored here`,
     over
   );
 }
@@ -366,7 +366,7 @@ function analyzeMarkdownEntry(
           "memory.index-over-read-limit",
           entry,
           makeSpan(entry.text, lineStarts, cut.cutOriginalOffset, entry.text.length),
-          `content past the documented read limit (${limitHit} hit first) is dropped on load — ${String(dropped)} ref tok (${REF_TOKENIZER}) never reach the model`,
+          `content past the documented read limit (${limitHit} hit first) is dropped on load: ${String(dropped)} ref tok (${REF_TOKENIZER}) never reach the model`,
           dropped
         )
       );
@@ -399,7 +399,7 @@ function analyzeMarkdownEntry(
           "import.broken-target",
           entry,
           ref.span,
-          `${ref.raw} — import target not found: ${ref.resolved}`,
+          `${ref.raw}: import target not found: ${ref.resolved}`,
           refTokens,
           buildImportRemovalFix(entry, ref.charStart, ref.charEnd, lineStarts)
         )
@@ -410,7 +410,7 @@ function analyzeMarkdownEntry(
           "import.cycle",
           entry,
           ref.span,
-          `${ref.raw} — import cycle back to ${ref.resolved}; broken at first repeat, each file counted once`,
+          `${ref.raw}: import cycle back to ${ref.resolved}; broken at first repeat, each file counted once`,
           refTokens,
           buildImportRemovalFix(entry, ref.charStart, ref.charEnd, lineStarts)
         )
@@ -421,7 +421,7 @@ function analyzeMarkdownEntry(
           "import.depth-exceeded",
           entry,
           ref.span,
-          `${ref.raw} — more than four hops from the declared file (documented maximum); ${ref.resolved} silently never loads`,
+          `${ref.raw}: more than four hops from the declared file (documented maximum); ${ref.resolved} silently never loads`,
           refTokens
         )
       );
