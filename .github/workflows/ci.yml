@@ -39,6 +39,8 @@ jobs:
         run: pnpm ci:zero-functions
       - name: brand drift
         run: pnpm ci:brand-drift
+      - name: diagram drift
+        run: pnpm ci:diagram-drift
       - name: secret scan (fixtures/**)
         run: pnpm ci:secret-scan
 

@@ -43,3 +43,26 @@ kbd,
 a {
   text-underline-offset: 3px;
 }
+
+/*
+ * Demo recording (DESIGN-DIRECTION.md): autoplay/muted/loop for visitors
+ * with no stated motion preference; a static poster frame plus a real link
+ * for anyone whose system requests reduced motion. Pure CSS, not
+ * JavaScript, so this holds even with JS disabled or before hydration — the
+ * video element carries the `autoplay` attribute, so only NOT RENDERING it
+ * (display: none, which stops playback) reliably keeps it from playing.
+ */
+.demo-video {
+  display: block;
+}
+.demo-reduced-fallback {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-video {
+    display: none;
+  }
+  .demo-reduced-fallback {
+    display: block;
+  }
+}

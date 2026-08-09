@@ -1,7 +1,20 @@
 import { expect, test } from "@playwright/test";
 
 /** BRAND-KIT: chip mark + "Built by James Lorenz Santos" + portfolio + repo link on EVERY page, plus the favicon. */
-const ROUTES = ["/", "/analyze", "/rules", "/case-study", "/rules/import.broken-target"];
+const ROUTES = [
+  "/",
+  "/analyze",
+  "/rules",
+  "/case-study",
+  "/rules/import.broken-target",
+  "/docs",
+  "/docs/quickstart",
+  "/docs/concepts",
+  "/docs/rules",
+  "/docs/admission-pipeline",
+  "/docs/failure-modes",
+  "/docs/limitations",
+];
 
 test.describe("footer + favicon present on every route @smoke", () => {
   for (const route of ROUTES) {

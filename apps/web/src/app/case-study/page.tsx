@@ -115,6 +115,16 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
           — demonstrated here by the profiler&rsquo;s real numbers, even though that specific rule is not
           yet measured (see below).
         </p>
+        <p className="mt-3 max-w-2xl leading-relaxed text-ink/80">
+          A second, unrelated problem in the same file: <code className="font-house-mono">MEMORY.md</code>{" "}
+          had grown into inlined notes instead of an index of links, past the documented 200-line read
+          limit — the tail was being cut and silently never reaching the model, which is exactly what{" "}
+          <Link href="/rules/memory.index-over-read-limit" prefetch={false} className="underline decoration-rule hover:text-amber">
+            memory.index-over-read-limit
+          </Link>{" "}
+          exists to catch. The fix there: trim it back to an index, moving the detail into the topic
+          files it was supposed to point at.
+        </p>
       </section>
 
       <section className="mt-14">
@@ -146,11 +156,26 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
           </ul>
         )}
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/70">
-          Every finding above is tier <strong>heuristic</strong> — none are enforced, so{" "}
-          <strong>chaff% reads 0.0%</strong> on this file even though {fmt(unverified)} resident ref tokens
-          are flagged. That is Decision 6 working as designed, not a bug: chaff% counts only
-          evidence-backed, enforced findings. &ldquo;0% chaff&rdquo; is not the same claim as &ldquo;clean
-          file&rdquo; — read the UNVERIFIED line too.
+          <strong>chaff% still reads 0.0%</strong> on this file, and the reason is not the one you would
+          guess. Four of the five findings above are tier <strong>heuristic</strong> — believed, not
+          measured, and excluded from the score by design; their {fmt(unverified)} resident ref tokens
+          show up in the <code className="font-house-mono">UNVERIFIED</code> line instead. But the fifth,{" "}
+          <Link href="/rules/memory.index-over-read-limit" prefetch={false} className="underline decoration-rule hover:text-amber">
+            memory.index-over-read-limit
+          </Link>
+          , <strong>is enforced</strong> — and still contributes nothing to chaff%, because its span
+          anchors on the <code className="font-house-mono">MEMORY.md</code> content past the read limit,
+          which by definition was never resident to begin with (it is counted in{" "}
+          <code className="font-house-mono">DROPPED</code>, not <code className="font-house-mono">
+            RESIDENT
+          </code>
+          ). An enforced finding with zero effect on chaff% is Decision 6 working as designed, not a bug:
+          the numerator only ever counts resident tokens under an enforced span. &ldquo;0% chaff&rdquo; is
+          not the same claim as &ldquo;clean file&rdquo; either way — read the{" "}
+          <Link href="/docs/concepts" prefetch={false} className="underline decoration-rule hover:text-amber">
+            concepts page
+          </Link>{" "}
+          for the full definition.
         </p>
       </section>
 

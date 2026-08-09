@@ -102,7 +102,19 @@ if (!existsSync(nextDir) || !existsSync(outDir)) {
 
   // SPEC §5 route list — a route missing from the static export would mean
   // it silently needed a server (or failed to prerender) instead.
-  const expectedHtml = ["index.html", "analyze.html", "rules.html", "case-study.html"];
+  const expectedHtml = [
+    "index.html",
+    "analyze.html",
+    "rules.html",
+    "case-study.html",
+    "docs.html",
+    "docs/quickstart.html",
+    "docs/concepts.html",
+    "docs/rules.html",
+    "docs/admission-pipeline.html",
+    "docs/failure-modes.html",
+    "docs/limitations.html",
+  ];
   for (const name of expectedHtml) {
     if (existsSync(path.join(outDir, name))) {
       ok(`out/${name} present (prerendered)`);

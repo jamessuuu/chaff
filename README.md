@@ -9,11 +9,12 @@ analysis path, no network, ever.**
 > [docs/SPEC.md](docs/SPEC.md) is approved and frozen for v1; implementation
 > landed milestone by milestone, proven by the five-stage CI (typecheck →
 > lint → unit → e2e:smoke → eval, plus build/pack-check/zero-functions/
-> brand-drift/secret-scan guards) and **262 tests** (167 unit + 95 eval,
-> including 43 golden exact-match cases against the SPEC §11 ≥40-case bar, a
-> 10-set false-positive suite with zero enforced findings, and a
-> byte-identical isomorphism eval across the Node, browser, and CLI
-> builds). `1.0.0-rc.1` is built, pack-checked (a real `npm install
+> brand-drift/diagram-drift/secret-scan guards) and **273 tests** (176 unit +
+> 97 eval, including 44 golden exact-match cases against the SPEC §11
+> ≥40-case bar, a 10-set false-positive suite with zero enforced findings,
+> and a byte-identical isomorphism eval across the Node, browser, and CLI
+> builds), plus a 23-test Playwright smoke suite against the real static
+> export. `1.0.0-rc.1` is built, pack-checked (a real `npm install
 > <tarball>` + installed-bin `chaff analyze` run in a clean scratch
 > directory — see `pnpm ci:pack-check`), and ready for `pnpm publish`; the
 > actual publish and the first push of a `v*` tag are James's call, not this
@@ -47,12 +48,46 @@ analysis path, no network, ever.**
 > breakdown (id, tier, evidence, claim, fix — every rule, including the
 > planned ones' honest not-yet-measured state).
 
+## A real profile, not a mockup
+
+chaff run against the committed [case-study fixture](fixtures/case-study/before) — every number below
+is computed at build time by the real analyzer, the same way [chaff-xi.vercel.app](#web-demo)'s hero and
+`/case-study` are, and reproducible with `chaff analyze --today 2026-08-09` from that directory:
+
+| | tokens | |
+|---|---:|---|
+| **RESIDENT** | 5,904 | loads on every turn — 2 files |
+| **ON-DEMAND** | 184 | loads only when a path-scoped rule matches — 1 file |
+| **DROPPED** | 109 | past MEMORY.md's 200-line read limit — never reaches the model |
+
+![Three horizontal bands, drawn to scale: resident 5,904 ref tokens filled solid, on-demand 184 ref tokens outlined, dropped 109 ref tokens filled amber, against a 0-6,000 token axis.](apps/web/public/diagram/context-bands.svg)
+
+Drawn to scale by a committed, deterministic generator (`scripts/diagram.mjs`) that CI regenerates and
+diffs on every push (`pnpm ci:diagram-drift`) — the diagram cannot say something the fixture's real
+analysis doesn't.
+
+A scripted Playwright recording of the same idea — paste a file with a broken `@`-import into
+`/analyze`, watch the finding appear — is embedded live on [the site](https://chaff-xi.vercel.app); GitHub's
+renderer does not autoplay video, so here is the poster frame instead:
+
+![chaff's /analyze page before a recorded run starts](apps/web/public/demo/chaff-poster.png)
+
 ## Install
 
 ```
 npx chaff@1 init      # writes chaff.config.json by discovery
 npx chaff@1 analyze   # profile + findings + score for the configured sets
 npx chaff@1 explain <ruleId>   # claim, tier, evidence, fix — offline
+```
+
+Pre-release: none of the three commands above are on npm yet. The workspace-local equivalent, and a
+five-minute walkthrough ending in a real finding, are at [chaff-xi.vercel.app/docs/quickstart](https://chaff-xi.vercel.app/docs/quickstart) — or run it from a clone:
+
+```
+git clone https://github.com/jamessuuu/chaff
+cd chaff && pnpm install && pnpm --filter chaff build
+node packages/chaff/dist/cli/main.js init
+node packages/chaff/dist/cli/main.js analyze
 ```
 
 Or as a GitHub Action, against a config already committed to your repo:
@@ -131,10 +166,9 @@ the same way for every contributor and every PR.
 
 ## Web demo
 
-**chaff.vercel.app** (not yet deployed as of this commit — `apps/web` is
-built, gated behind its own review before it goes live) — static, zero
+**[chaff-xi.vercel.app](https://chaff-xi.vercel.app)** — live, static, zero
 server functions, generated from this repo (`apps/web`, Next.js 16 App
-Router, `output: "export"`). Run it yourself today:
+Router, `output: "export"`). Run it yourself instead:
 `pnpm --filter @chaff/web build && node apps/web/scripts/serve-out.mjs`
 (then open http://localhost:4173).
 
@@ -160,6 +194,12 @@ Router, `output: "export"`). Run it yourself today:
   file — see the page for what was changed and why, and
   [SECURITY.md](SECURITY.md#the-reverse-threat-your-context-files-are-the-sensitive-input)
   for the general version of that risk.
+- **`/docs`** — install, a five-minute quickstart ending in a real finding,
+  the resident/on-demand/dropped and chaff% concepts (with the same diagram
+  as above), rule tiers, the rule admission pipeline (specified in full,
+  not yet run), failure modes and exit codes, and limitations. Written for
+  someone who has never seen chaff and is deciding, in about ninety
+  seconds, whether it is serious.
 
 ## Non-goals
 
@@ -218,7 +258,7 @@ budget the team itself declared has been exceeded.
 |---|---|
 | `chaff` | The published package: isomorphic core, node loaders, CLI. |
 | `@chaff/evidence` | Private eval runner + verifier for measured rules. Never published. Lands at M5. |
-| `apps/web` | [chaff.vercel.app](https://chaff.vercel.app) — same core, same Web Worker, nothing uploaded, zero server functions. |
+| `apps/web` | [chaff-xi.vercel.app](https://chaff-xi.vercel.app) — same core, same Web Worker, nothing uploaded, zero server functions. |
 
 Root [`action.yml`](action.yml) is the published composite GitHub Action
 (`uses: jamessuuu/chaff@v1`), not a workspace package.

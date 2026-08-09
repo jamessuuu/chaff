@@ -23,6 +23,16 @@ const CONTENT_TYPES = {
   ".ico": "image/x-icon",
   ".txt": "text/plain; charset=utf-8",
   ".map": "application/json; charset=utf-8",
+  // The demo recording (public/demo/*): without a real image/video MIME
+  // type here, Chromium treats the response as an opaque download instead
+  // of rendering it inline, which breaks both direct e2e checks and the
+  // <video>/<img> elements that reference these files.
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webm": "video/webm",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
 };
 
 async function fileExists(p) {

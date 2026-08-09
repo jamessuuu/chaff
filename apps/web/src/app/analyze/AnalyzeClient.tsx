@@ -214,8 +214,11 @@ export function AnalyzeClient(): React.JSX.Element {
         <p className="mt-2">
           Analysis runs entirely in a Web Worker inside this tab — there is no upload, no route handler,
           no server function on this site at all (SPEC §5/§11; verified by CI&rsquo;s zero-functions gate).
-          Verify it yourself: open your browser&rsquo;s Network tab, run an analysis, and watch nothing
-          fire. The worker&rsquo;s source is one file —{" "}
+          Verify it yourself: open your browser&rsquo;s Network tab and run an analysis. The first run on a
+          fresh page load fetches this site&rsquo;s own analysis code and the tokenizer&rsquo;s rank table —
+          same-origin GET requests for static files, nothing else — and every run after that fetches
+          nothing at all, because the code is already loaded. Watch for what never appears: a POST, a
+          PUT, or any request to a host that isn&rsquo;t this one. The worker&rsquo;s source is one file —{" "}
           <a
             href="https://github.com/jamessuuu/chaff/blob/main/apps/web/src/app/analyze/worker.ts"
             className="underline decoration-rule hover:text-amber"

@@ -34,6 +34,9 @@ export function Footer(): React.JSX.Element {
           <Link href="/case-study" prefetch={false} className="hover:text-amber">
             case study
           </Link>
+          <Link href="/docs" prefetch={false} className="hover:text-amber">
+            docs
+          </Link>
           <a href={SITE.repoUrl} className="hover:text-amber">
             repo ↗
           </a>

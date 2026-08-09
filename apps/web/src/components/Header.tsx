@@ -11,12 +11,15 @@ import Link from "next/link";
 export function Header(): React.JSX.Element {
   return (
     <header className="border-b border-rule">
-      <div className="mx-auto max-w-4xl px-6 py-5 flex items-center justify-between">
-        <Link href="/" prefetch={false} className="flex items-center gap-3 group">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-4 sm:py-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <Link href="/" prefetch={false} className="flex items-center gap-2 sm:gap-3 group shrink-0">
           <Image src="/brand/glyph.svg" alt="chaff" width={28} height={28} priority />
           <span className="font-house-mono text-lg tracking-tight group-hover:text-amber">chaff</span>
         </Link>
-        <nav aria-label="primary" className="flex items-center gap-5 font-house-mono text-sm">
+        <nav
+          aria-label="primary"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-5 font-house-mono text-sm"
+        >
           <Link href="/analyze" prefetch={false} className="hover:text-amber">
             analyze
           </Link>
@@ -25,6 +28,9 @@ export function Header(): React.JSX.Element {
           </Link>
           <Link href="/case-study" prefetch={false} className="hover:text-amber">
             case study
+          </Link>
+          <Link href="/docs" prefetch={false} className="hover:text-amber">
+            docs
           </Link>
         </nav>
       </div>

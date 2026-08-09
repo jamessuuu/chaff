@@ -68,5 +68,18 @@ export default tseslint.config(
         fetch: "readonly",
       },
     },
+  },
+  {
+    // record-demo.mjs's page.evaluate() callbacks execute inside a browser
+    // page (Playwright serializes the function and runs it there), not in
+    // this Node process — `document`/`window` are real globals in that
+    // context, not typos.
+    files: ["scripts/record-demo.mjs"],
+    languageOptions: {
+      globals: {
+        document: "readonly",
+        window: "readonly",
+      },
+    },
   }
 );

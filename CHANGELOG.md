@@ -5,7 +5,60 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: se
 
 ## [Unreleased]
 
+### Added
+- **Mechanism diagram** (`scripts/diagram.mjs`): resident vs. on-demand vs. dropped, three bands sized
+  to real token counts read from `fixtures/case-study/before/` by running chaff's own core — never
+  hand-typed. Deterministic (no `Math.random`, no webfont, no network), committed as inline SVG with a
+  real `<title>`/`<desc>`, and CI drift-checked (`pnpm ci:diagram-drift`, wired into `ci.yml` alongside
+  brand-drift). Rendered on `/` and `/docs/concepts`.
+- **Demo recording**: `scripts/record-demo.mjs` (paste → analyze → findings against the live site) run
+  and committed to `apps/web/public/demo/{chaff-demo.webm,chaff-poster.png}`, embedded on `/` via a new
+  `DemoVideo` component — autoplay/muted/loop/playsinline, no controls, `prefers-reduced-motion` swaps
+  to the poster frame and a real link via a pure-CSS rule (holds with JavaScript disabled). The
+  recording script now injects a live, honest network-request counter for the duration of the
+  recording only (never shipped), distinguishing same-origin GET (this site's own lazily-loaded code —
+  expected) from upload/cross-origin (must stay zero) instead of claiming a flat "zero requests," which
+  would have been false on a first-ever analysis.
+- **`/docs`**: install, a five-minute quickstart ending in a real finding (real captured CLI output, not
+  invented), concepts (resident/on-demand/dropped, the chaff% numerator), rule tiers, the rule admission
+  pipeline described honestly as specified-but-not-yet-run, failure modes and exit codes, and
+  limitations. Seven pages, all static, added to the zero-functions gate's expected route list.
+- Landing page (`/`) rebuilt around evidence density (DESIGN-DIRECTION.md): hero profile readout (real
+  resident/on-demand/dropped numbers) → the diagram → the demo recording → the two-tier honesty model →
+  the dogfood result (this repo's own `chaff analyze`, 0 findings, 0.0%, previously invisible) → install.
+- `fixtures/case-study/before/` extended with a genuine dropped-tokens example: `MEMORY.md` rewritten
+  from an 18-line index to a realistic pre-cleanup version (inlined notes instead of links to topic
+  files) that exceeds the documented 200-line read limit, and a pre-existing, unrelated on-demand rule
+  (`.claude/rules/deploy-checklist.md`, unchanged in `after/`) so the fixture's real profile has a
+  nonzero number in all three of resident/on-demand/dropped, not just resident. `before/chaff.config.json`
+  updated to declare the `.claude/rules/*.md` glob to match. `/case-study`'s prose updated for the
+  resulting fifth finding (`memory.index-over-read-limit`, enforced) and the case it demonstrates:
+  chaff% can stay 0.0% even with an enforced finding present, when that finding's span anchors on
+  already-dropped content rather than resident content (SPEC §7 Decision 6).
+
 ### Fixed
+- **`chaff.vercel.app` was the wrong domain.** It resolves to an unrelated third-party site, not this
+  project — the live deployment is `chaff-xi.vercel.app`. Fixed in `apps/web/src/app/layout.tsx`
+  (`metadataBase`, Open Graph `url`) and every README reference; OG images and canonical links were
+  silently pointing at someone else's site.
+- **Header overflow below ~360px.** The nav and wordmark had no wrap behavior and visually overlapped
+  at a 320px viewport. `Header.tsx` now wraps (`flex-wrap`) with reduced gaps on small screens; verified
+  at 320px.
+- **`/analyze`'s privacy copy overstated "watch nothing fire."** A first analysis in a fresh tab
+  legitimately fetches this site's own worker code and the tokenizer's rank table (same-origin GET,
+  lazily loaded by design — SPEC §10) — a literal Network-tab read shows those requests, not zero. Copy
+  now states the real, narrower, and still-true claim: same-origin GET only, never a POST/PUT, never a
+  third-party host.
+
+### Gates added
+- `pnpm ci:diagram-drift` (`scripts/diagram-drift-check.mjs`), wired into `ci.yml` next to brand-drift.
+- `apps/web/e2e/diagram.spec.ts` and `apps/web/e2e/demo-video.spec.ts` (new, both `@smoke`): the inline
+  diagram's title/desc and amber-only-on-dropped rule, the video's required attributes and reduced-motion
+  fallback, and that the demo assets are real non-empty files served with correct MIME types (which
+  required teaching `apps/web/scripts/serve-out.mjs` about `.png`/`.webm`, previously served as
+  `application/octet-stream` and treated as a forced download by Chromium).
+- `apps/web/e2e/landing-no-js.spec.ts` and `chrome.spec.ts` extended for the rebuilt landing page and
+  the seven new `/docs/*` routes.
 - **`budget.resident-exceeded` no longer inflates chaff% to ~100%.** The finding anchored its span on
   the ENTIRE largest-resident-contributor file while the honest "amount over budget" only landed in the
   informational `tokens.count`; `computeSpanTokens` (the function behind `score.chaffTokens`/`chaffPct`)

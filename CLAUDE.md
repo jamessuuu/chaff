@@ -40,6 +40,10 @@ match and say so in a comment, rather than widen it and hope.
 Run the full gate in order: `pnpm typecheck`, `pnpm lint`,
 `pnpm test -- --project unit`, `pnpm --filter @chaff/web e2e:smoke`,
 `pnpm eval`, `pnpm build`, `pnpm ci:pack-check`. Add `pnpm ci:brand-drift`,
-`pnpm ci:zero-functions`, and `pnpm ci:secret-scan` when the change touches
-`apps/web/` or any fixture. Treat a golden-case diff as a signal to
-investigate, never as a snapshot to bless without reading it.
+`pnpm ci:diagram-drift`, `pnpm ci:zero-functions`, and `pnpm ci:secret-scan`
+when the change touches `apps/web/` or any fixture — `ci:diagram-drift`
+regenerates `apps/web/public/diagram/context-bands.svg` from
+`fixtures/case-study/before/` and fails on any diff, so a fixture edit that
+changes the resident/on-demand/dropped numbers requires `pnpm diagram`
+before it commits. Treat a golden-case diff as a signal to investigate,
+never as a snapshot to bless without reading it.

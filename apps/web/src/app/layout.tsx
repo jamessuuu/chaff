@@ -9,7 +9,7 @@ import "./globals.css";
 const description = SITE.tagline;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://chaff.vercel.app"),
+  metadataBase: new URL("https://chaff-xi.vercel.app"),
   title: {
     default: `${SITE.name} — deterministic static analysis for agent context files`,
     template: `%s · ${SITE.name}`,
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${SITE.name} — deterministic static analysis for agent context files`,
     description,
-    url: "https://chaff.vercel.app",
+    url: "https://chaff-xi.vercel.app",
     siteName: SITE.name,
     images: ["/brand/og.svg"],
     type: "website",
