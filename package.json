@@ -1,8 +1,13 @@
 {
   "name": "chaff-monorepo",
   "private": true,
+  "description": "Monorepo for chaff — deterministic static analysis for agent context files. The published package is packages/chaff; this root is the workspace, never published.",
   "type": "module",
-  "version": "0.0.0",
+  "version": "1.0.0-rc.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamessuuu/chaff.git"
+  },
   "packageManager": "pnpm@9.15.4",
   "engines": {
     "node": ">=22"

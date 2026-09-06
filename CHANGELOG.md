@@ -100,6 +100,27 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: se
 - New unit coverage: `packages/chaff/src/core/parse.test.ts` (nested/inline comment detection),
   `analyze.test.ts` (nested comments excluded from resident tokens end to end), `rules/checks.test.ts`
   (the exact reviewer repro for the drift false positive, plus each cue shape that must still fire).
+- **Release-standard R6 pass (2026-09-06).** The underlying hostile-input handling was already sound —
+  `node/loader.test.ts` and `node/config-loader.test.ts` already pinned `SET_TOO_LARGE`, malformed
+  config JSON, and directory-as-entry at the loader/config layer — but nothing exercised the SAME
+  hostile inputs through the actual CLI entry point (`runCli`/`dist/cli/main.js`) end to end. Added 7
+  cases to `packages/chaff/src/cli/run.test.ts`: a missing file (already covered, re-verified), an
+  empty file (0 bytes — valid trivial input, exit 0, not an error), a file over the 5 MB
+  `MAX_SET_BYTES` limit (`SET_TOO_LARGE`, exit 4), a malformed config file (invalid JSON,
+  `CONFIG_INVALID`, exit 4), an empty config file, a directory passed where a file was expected
+  (`ENTRY_UNREADABLE`, exit 2), non-UTF-8 binary content (no crash), and a wrong-type
+  `--budget-tokens` argument — each asserting the stated `chaff: error <CODE>` message and exit code,
+  with an explicit assertion that no raw Node stack trace reaches stderr. Verified by manually running
+  every case above against the built CLI (`dist/cli/main.js`) before writing the test, confirming the
+  existing behavior rather than assuming it: unit tests 176 → 183, all passing.
+
+### Changed
+- Root `package.json` (the private pnpm workspace root, not the published package) gained a
+  `description`, a `repository` field, and its `version` synced to `1.0.0-rc.1` — matching
+  `packages/chaff/package.json` and this file's latest tagged entry, instead of the placeholder
+  `0.0.0` a stranger running `cat package.json` at the repo root would otherwise read as "nothing has
+  shipped." `packages/chaff` (the actually-published package) already carried an honest version,
+  `repository`, and `description`; this only fixes the root's metadata to agree with it.
 
 ## [1.0.0-rc.1] - 2026-08-09
 

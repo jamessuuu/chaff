@@ -100,6 +100,94 @@ describe("chaff analyze — exit codes (SPEC §7)", () => {
   });
 });
 
+// Release-standard R6: the entry point must not throw a raw stack trace on a
+// missing file, a malformed file, an empty file, a file far larger than
+// expected, or a wrong-type argument — each must produce a stated error and
+// a non-zero exit. The underlying behaviors are already unit-tested one
+// layer down (node/loader.test.ts: SET_TOO_LARGE, directory-as-entry;
+// node/config-loader.test.ts: malformed JSON) — these pin the SAME hostile
+// inputs at the actual CLI entry point (runCli/main.ts), end to end, so a
+// regression in the error-mapping glue itself (ChaffError code -> exit code
+// -> printed message) is caught here even if the lower-level unit stays green.
+const NO_RAW_STACK = /at\s+\S+\s+\(.*:\d+:\d+\)/;
+
+describe("chaff analyze — hostile input at the CLI entry point (release standard R6)", () => {
+  it("empty file (0 bytes): valid trivial input, exit 0 clean — not an error", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "empty.md"), "", "utf8");
+    const c = capture(root);
+    const code = await runCli(["analyze", "empty.md"], c.io);
+    expect(code).toBe(0);
+    expect(c.out()).toContain("FINDINGS (0) · clean");
+    expect(c.err()).not.toMatch(NO_RAW_STACK);
+  });
+
+  it("file far larger than expected (>5MB): SET_TOO_LARGE, exit 4, stated reason, no stack trace", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "huge.md"), `${"x".repeat(5 * 1024 * 1024 + 16)}\n`, "utf8");
+    const c = capture(root);
+    const code = await runCli(["analyze", "huge.md"], c.io);
+    expect(code).toBe(4);
+    expect(c.err()).toContain("chaff: error SET_TOO_LARGE");
+    expect(c.err()).not.toMatch(NO_RAW_STACK);
+  });
+
+  it("malformed config file (invalid JSON): CONFIG_INVALID, exit 4, stated reason, no stack trace", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "chaff.config.json"), "{ this is not valid json ]]]", "utf8");
+    const c = capture(root);
+    const code = await runCli(["analyze"], c.io);
+    expect(code).toBe(4);
+    expect(c.err()).toContain("chaff: error CONFIG_INVALID");
+    expect(c.err()).toContain("not valid JSON");
+    expect(c.err()).not.toMatch(NO_RAW_STACK);
+  });
+
+  it("empty config file (0 bytes): CONFIG_INVALID, exit 4, stated reason, no stack trace", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "chaff.config.json"), "", "utf8");
+    const c = capture(root);
+    const code = await runCli(["analyze"], c.io);
+    expect(code).toBe(4);
+    expect(c.err()).toContain("chaff: error CONFIG_INVALID");
+    expect(c.err()).not.toMatch(NO_RAW_STACK);
+  });
+
+  it("path is a directory, not a file: ENTRY_UNREADABLE, exit 2, stated reason, no stack trace", async () => {
+    const root = await makeRoot();
+    await mkdir(join(root, "adir"));
+    const c = capture(root);
+    const code = await runCli(["analyze", "adir"], c.io);
+    expect(code).toBe(2);
+    expect(c.err()).toContain("chaff: error ENTRY_UNREADABLE");
+    expect(c.err()).not.toMatch(NO_RAW_STACK);
+  });
+
+  it("binary / non-UTF-8 garbage input: wrong-type-shaped content, no crash, no stack trace", async () => {
+    const root = await makeRoot();
+    const bytes = Buffer.from(Array.from({ length: 2000 }, (_, i) => (i * 37 + 11) % 256));
+    await writeFile(join(root, "garbage.md"), bytes);
+    const c = capture(root);
+    const code = await runCli(["analyze", "garbage.md"], c.io);
+    expect([0, 1]).toContain(code);
+    expect(c.err()).not.toMatch(NO_RAW_STACK);
+  });
+
+  it("wrong-type argument (--budget-tokens not a number): CONFIG_INVALID, exit 4, stated reason", async () => {
+    const root = await makeRoot();
+    await writeFile(join(root, "CLAUDE.md"), "hello\n", "utf8");
+    const c = capture(root);
+    const code = await runCli(
+      ["analyze", "CLAUDE.md", "--budget-tokens", "notanumber", "--model", "claude"],
+      c.io
+    );
+    expect(code).toBe(4);
+    expect(c.err()).toContain("chaff: error CONFIG_INVALID");
+    expect(c.err()).toContain("--budget-tokens must be a positive integer");
+    expect(c.err()).not.toMatch(NO_RAW_STACK);
+  });
+});
+
 describe("chaff analyze --json — determinism (SPEC §11)", () => {
   const CONTENT_LF = "# rules\n\nsee @docs/missing.md for more\n";
   const CONTENT_CRLF_BOM = "﻿# rules\r\n\r\nsee @docs/missing.md for more\r\n";

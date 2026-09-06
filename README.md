@@ -9,11 +9,11 @@ analysis path, no network, ever.**
 > [docs/SPEC.md](docs/SPEC.md) is approved and frozen for v1; implementation
 > landed milestone by milestone, proven by the five-stage CI (typecheck →
 > lint → unit → e2e:smoke → eval, plus build/pack-check/zero-functions/
-> brand-drift/diagram-drift/secret-scan guards) and **273 tests** (176 unit +
+> brand-drift/diagram-drift/secret-scan guards) and **280 tests** (183 unit +
 > 97 eval, including 44 golden exact-match cases against the SPEC §11
 > ≥40-case bar, a 10-set false-positive suite with zero enforced findings,
 > and a byte-identical isomorphism eval across the Node, browser, and CLI
-> builds), plus a 23-test Playwright smoke suite against the real static
+> builds), plus a 24-test Playwright smoke suite against the real static
 > export. `1.0.0-rc.1` is built and pack-checked (a real `npm install
 > <tarball>` plus an installed-bin `chaff analyze` run in a clean scratch
 > directory; see `pnpm ci:pack-check`) and ready for `pnpm publish`. The
