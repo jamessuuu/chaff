@@ -1,26 +1,22 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import { SITE } from "@/lib/site";
+import { Attribution } from "./Attribution";
 
 /**
  * BRAND-KIT requirement #3: on EVERY page — chip mark + "Built by James
  * Lorenz Santos" + link to the portfolio + link to the repo. No hire-me CTA
  * (PROGRAM.md D1) — this is identity, not advertising.
+ *
+ * The maker line is the shared attribution kit (attribution-kit v1): the chip mark
+ * inline in currentColor, the portfolio and LinkedIn links with rel="me".
+ * One system across every project, so it is verified rather than remembered.
  */
 export function Footer(): React.JSX.Element {
   return (
     <footer className="border-t border-rule mt-16">
       <div className="mx-auto max-w-4xl px-6 py-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between text-sm text-ink/70">
-        <div className="flex items-center gap-3">
-          <Image src="/brand/mark-16.svg" alt="" width={20} height={20} aria-hidden="true" />
-          <span>
-            Built by{" "}
-            <a href={SITE.portfolioUrl} className="text-ink hover:text-amber underline decoration-rule">
-              {SITE.authorName}
-            </a>
-          </span>
-        </div>
+        <Attribution linkClassName="text-ink underline decoration-rule hover:text-amber" />
         <nav aria-label="chaff site links" className="flex flex-wrap items-center gap-x-5 gap-y-2 font-house-mono">
           <Link href="/" prefetch={false} className="hover:text-amber">
             chaff
@@ -39,9 +35,6 @@ export function Footer(): React.JSX.Element {
           </Link>
           <a href={SITE.repoUrl} className="hover:text-amber">
             repo ↗
-          </a>
-          <a href={SITE.portfolioUrl} className="hover:text-amber">
-            agentjames.vercel.app ↗
           </a>
         </nav>
       </div>
