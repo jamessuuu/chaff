@@ -194,7 +194,7 @@ export default async function CaseStudyPage(): Promise<React.JSX.Element> {
           .
         </p>
         {afterFindings.length === 0 ? (
-          <p className="mt-4 border border-rule rounded-[var(--radius-brand)] bg-white/50 p-4 text-sm text-ink/70">
+          <p className="mt-4 border border-rule rounded-[var(--radius-brand)] bg-surface p-4 text-sm text-ink/70">
             Clean: 0 findings, {fmt(afterTokens)} resident ref tok.
           </p>
         ) : (

@@ -17,7 +17,7 @@ export function DemoVideo(): React.JSX.Element {
   return (
     <div>
       <video
-        className="demo-video w-full border border-rule rounded-[var(--radius-brand)] bg-white/40"
+        className="demo-video w-full border border-rule rounded-[var(--radius-brand)] bg-surface"
         autoPlay
         muted
         loop
@@ -28,7 +28,7 @@ export function DemoVideo(): React.JSX.Element {
       >
         <source src="/demo/chaff-demo.webm" type="video/webm" />
       </video>
-      <div className="demo-reduced-fallback border border-rule rounded-[var(--radius-brand)] bg-white/40 p-6 text-center">
+      <div className="demo-reduced-fallback border border-rule rounded-[var(--radius-brand)] bg-surface p-6 text-center">
         <img
           src="/demo/chaff-poster.png"
           alt="chaff's /analyze page, before the recorded run starts"

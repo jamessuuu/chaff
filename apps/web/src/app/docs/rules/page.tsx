@@ -105,7 +105,7 @@ export default function RuleTiersPage(): React.JSX.Element {
         </table>
       </section>
 
-      <section className="border border-rule rounded-[var(--radius-brand)] bg-white/50 p-6">
+      <section className="border border-rule rounded-[var(--radius-brand)] bg-surface p-6">
         <h2 className="font-house-mono text-xs uppercase tracking-widest text-ink/60">
           The count, generated from the registry
         </h2>

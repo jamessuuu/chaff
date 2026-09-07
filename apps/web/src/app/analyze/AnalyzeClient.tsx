@@ -123,7 +123,7 @@ export function AnalyzeClient(): React.JSX.Element {
 
   return (
     <div className="grid gap-10">
-      <div className="border border-rule rounded-[var(--radius-brand)] bg-white/50 p-6">
+      <div className="border border-rule rounded-[var(--radius-brand)] bg-surface p-6">
         <h2 className="font-house-mono text-sm font-semibold">Paste</h2>
         <div className="mt-3 flex items-center gap-2">
           <label htmlFor="paste-name" className="font-house-mono text-xs text-ink/60">
@@ -152,14 +152,14 @@ export function AnalyzeClient(): React.JSX.Element {
           type="button"
           onClick={analyzePaste}
           disabled={pasteText.trim().length === 0}
-          className="mt-3 inline-flex items-center rounded-[var(--radius-brand)] bg-ink px-4 py-2 font-house-mono text-sm text-paper hover:bg-amber disabled:opacity-40"
+          className="btn btn-primary mt-3 font-house-mono text-sm disabled:pointer-events-none disabled:opacity-40"
         >
           Analyze paste
         </button>
       </div>
 
       <div
-        className={`border-2 border-dashed rounded-[var(--radius-brand)] p-8 text-center ${dragOver ? "border-amber bg-amber-soft" : "border-rule bg-white/30"}`}
+        className={`border-2 border-dashed rounded-[var(--radius-brand)] p-8 text-center ${dragOver ? "border-amber bg-amber-soft" : "border-rule bg-surface"}`}
         onDragOver={(e) => {
           e.preventDefault();
           setDragOver(true);
@@ -209,7 +209,7 @@ export function AnalyzeClient(): React.JSX.Element {
         )}
       </div>
 
-      <div className="border border-rule rounded-[var(--radius-brand)] bg-white/40 p-4 text-sm leading-relaxed text-ink/80">
+      <div className="border border-rule rounded-[var(--radius-brand)] bg-surface p-4 text-sm leading-relaxed text-ink/80">
         <p className="font-house-mono text-xs uppercase tracking-widest text-ink/60">Nothing is uploaded</p>
         <p className="mt-2">
           Analysis runs entirely in a Web Worker inside this tab. There is no upload, no route handler,

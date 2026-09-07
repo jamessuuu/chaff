@@ -55,14 +55,14 @@ export default async function RuleDetailPage({ params }: Props): Promise<React.J
       )}
 
       {rule.tier === "heuristic" && rule.plannedMeasured !== true && (
-        <div className="mt-6 border border-rule rounded-[var(--radius-brand)] bg-white/40 p-4 text-sm leading-relaxed text-ink/80">
+        <div className="mt-6 border border-rule rounded-[var(--radius-brand)] bg-surface p-4 text-sm leading-relaxed text-ink/80">
           A behavioral claim we believe and have not measured. Labeled unmeasured in every reporter line,
           excluded from the chaff score, and never fails a build by default.
         </div>
       )}
 
       {rule.evidence === "structural" && (
-        <div className="mt-6 border border-rule rounded-[var(--radius-brand)] bg-white/40 p-4 text-sm leading-relaxed text-ink/80">
+        <div className="mt-6 border border-rule rounded-[var(--radius-brand)] bg-surface p-4 text-sm leading-relaxed text-ink/80">
           A deterministic fact about the artifact that asserts nothing about behavior, so it needs no eval
           (SPEC §6).
         </div>

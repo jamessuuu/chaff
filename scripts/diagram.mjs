@@ -38,10 +38,24 @@ const { loadSets, analyzeSets } = await import(
 const CASE_STUDY_TODAY = "2026-08-09";
 
 // docs/DESIGN.md palette (BRAND-KIT — do not invent colours).
-const PAPER = "#FAF7F2";
-const INK = "#1A1712";
-const AMBER = "#B45309";
-const RULE = "#E4DDD3";
+// 2026-09-07: the site moved to the portfolio substrate's dusk lighting
+// (apps/web/src/app/globals.css), so these are the same four ROLES resolved
+// against a dark ground instead of cream paper. PAPER is the diagram's own
+// ground and the inverse text colour on a filled bar; INK is the filled
+// resident bar and all normal text; AMBER stays the one signal colour; RULE
+// stays the hairline. Values are the sRGB resolutions of that file's
+// --color-surface / --color-ink / --color-amber / --color-rule tokens, so the
+// diagram sits on the panel it is drawn into rather than punching a white
+// hole through it.
+const PAPER = "#17120D";
+const INK = "#F4F1EF";
+const AMBER = "#F7A745";
+const RULE = "#4C4741";
+// The solid band's fill. Deliberately NOT INK: a 95%-wide bar painted in the
+// text colour is a blown highlight that dominates the whole panel on a dark
+// ground. This is a mid-tone that still reads as "filled" against the
+// outlined on-demand band, and carries PAPER-coloured text at ~6:1.
+const BAND_SOLID = "#90887F";
 
 const MONO = "ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace";
 
@@ -95,8 +109,8 @@ function buildSvg({ resident, residentFiles, onDemand, onDemandFiles, dropped, t
       tokens: resident,
       files: residentFiles,
       width: Math.max(px(resident), resident > 0 ? FLOOR : 0),
-      fill: INK,
-      stroke: INK,
+      fill: BAND_SOLID,
+      stroke: BAND_SOLID,
       strokeWidth: 0,
     },
     {
@@ -173,7 +187,7 @@ function buildSvg({ resident, residentFiles, onDemand, onDemandFiles, dropped, t
   for (let v = 0; v <= scaleMax; v += gridStep) {
     const x = chartLeft + px(v);
     gridLines.push(
-      `<line x1="${x.toFixed(1)}" y1="${chartTop - 8}" x2="${x.toFixed(1)}" y2="${(axisY - 10).toFixed(1)}" stroke="${RULE}" stroke-width="1"/>`
+      `<line x1="${x.toFixed(1)}" y1="${chartTop - 8}" x2="${x.toFixed(1)}" y2="${(axisY - 10).toFixed(1)}" stroke="${RULE}" stroke-width="1" stroke-opacity="0.45"/>`
     );
     gridLines.push(
       `<text x="${x.toFixed(1)}" y="${(axisY + 8).toFixed(1)}" text-anchor="middle" font-family="${MONO}" font-size="10" fill="${INK}" fill-opacity="0.5">${fmt(Math.round(v))}</text>`

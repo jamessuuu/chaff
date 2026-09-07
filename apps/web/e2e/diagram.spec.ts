@@ -34,8 +34,18 @@ test.describe("mechanism diagram @smoke", () => {
 
       // Exactly one amber element (DESIGN-DIRECTION): the dropped band and
       // its cut-mark are the only amber-filled/stroked shapes in the SVG.
-      const amberCount = await svg.locator('[fill="#B45309"], [stroke="#B45309"]').count();
+      // AMBER moved from #B45309 to #F7A745 on 2026-09-07 when the site
+      // adopted the substrate's dusk lighting — the ROLE is unchanged, the
+      // value is the same hue lifted for a dark ground. Tracks the AMBER
+      // constant in scripts/diagram.mjs; update both together.
+      const amberCount = await svg.locator('[fill="#F7A745"], [stroke="#F7A745"]').count();
       expect(amberCount).toBeGreaterThan(0);
+
+      // The diagram sits INSIDE a panel on a dark page. Its own ground must
+      // match, or it punches a blown-out white hole through the layout — the
+      // exact defect that shipped once and had to be caught by eye.
+      const ground = svg.locator("rect").first();
+      await expect(ground).toHaveAttribute("fill", "#17120D");
     });
   }
 });

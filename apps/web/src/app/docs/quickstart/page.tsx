@@ -165,7 +165,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 
 function Code({ children }: { children: string }): React.JSX.Element {
   return (
-    <pre className="overflow-x-auto rounded-[var(--radius-brand)] border border-rule bg-white/60 p-4 font-house-mono text-sm leading-relaxed">
+    <pre className="overflow-x-auto rounded-[var(--radius-brand)] border border-rule bg-surface-2 p-4 font-house-mono text-sm leading-relaxed">
       <code>{children}</code>
     </pre>
   );

@@ -58,7 +58,7 @@ export default function ConceptsPage(): React.JSX.Element {
       </section>
 
       <section>
-        <div className="border border-rule rounded-[var(--radius-brand)] bg-white/50 p-4 sm:p-6">
+        <div className="border border-rule rounded-[var(--radius-brand)] bg-surface p-4 sm:p-6">
           <ContextBandsDiagram />
         </div>
       </section>

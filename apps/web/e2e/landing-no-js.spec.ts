@@ -12,7 +12,15 @@ test.describe("landing page renders with JavaScript disabled @smoke", () => {
     const response = await page.goto("/");
     expect(response?.status()).toBe(200);
 
-    await expect(page.getByRole("heading", { level: 1, name: "chaff" })).toBeVisible();
+    // The h1 is the CLAIM, not the brand name (2026-09-07 redesign): a
+    // product page leads with what it found, and the number in it is
+    // interpolated from the same build-time analyzer run the panel beside it
+    // renders — so an h1 that says a percentage is itself a receipt. The
+    // brand still identifies the page, from the header wordmark.
+    const h1 = page.getByRole("heading", { level: 1 });
+    await expect(h1).toBeVisible();
+    await expect(h1).toHaveText(/%\s+of this context file reloads on every single turn\./);
+    await expect(page.locator("header").getByRole("link", { name: "chaff" })).toBeVisible();
     await expect(
       page.getByText("Static analysis for CLAUDE.md, AGENTS.md and tool definitions.")
     ).toBeVisible();

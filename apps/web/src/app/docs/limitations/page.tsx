@@ -80,7 +80,7 @@ export default function LimitationsPage(): React.JSX.Element {
         </p>
       </Limitation>
 
-      <section className="border border-rule rounded-[var(--radius-brand)] bg-white/50 p-6">
+      <section className="border border-rule rounded-[var(--radius-brand)] bg-surface p-6">
         <h2 className="font-house-mono text-xs uppercase tracking-widest text-ink/60">
           What chaff will never do
         </h2>

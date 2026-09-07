@@ -2,23 +2,66 @@
 
 /*
  * Tailwind 4 config lives here, not in a tailwind.config.js (per BRAND-KIT /
- * docs/DESIGN.md — binding). Palette: PAPER background, INK text/strokes,
- * AMBER the one signal color, RULE hairlines. 0-2px radius, no gradients, no
- * glow, no dark chrome, no webfont — system font stacks only.
+ * docs/DESIGN.md — binding).
+ *
+ * 2026-09-07 — PRODUCT SURFACE. The palette roles are unchanged (PAPER is the
+ * page ground, INK is text/strokes, AMBER is the one signal colour, RULE is
+ * the hairline) but their VALUES now come from the portfolio substrate's dusk
+ * lighting (~/.claude/harness-dist/substrate/substrate.css §12) instead of
+ * cream paper. The old values produced a rendered README: every panel a sharp
+ * rectangle, depth reduced to a single hairline, "no gradients, no glow, no
+ * dark chrome" applied so faithfully that nothing on the page responded to
+ * being touched.
+ *
+ * What section 12 restores, and this file adopts verbatim: a real elevation
+ * ladder, 10px structure radius, one easing curve and two durations, and a
+ * single ambient wash tinted by the signal hue behind the hero. Every
+ * `bg-paper` / `text-ink` / `border-rule` utility already written across the
+ * app keeps working — only what those roles resolve to has changed.
  */
 @theme {
-  --color-paper: #faf7f2;
-  --color-ink: #1a1712;
-  --color-amber: #b45309;
-  --color-amber-soft: #fdf1e4;
-  --color-rule: #e4ddd3;
+  /* Substrate ladder. Value steps carry the depth; hairlines only edge it. */
+  --color-paper: oklch(0.146 0.013 68);
+  --color-surface: oklch(0.188 0.013 68);
+  --color-surface-2: oklch(0.228 0.013 68);
+  --color-surface-3: oklch(0.268 0.012 68);
+  --color-rule: oklch(0.308 0.011 68);
+  --color-edge: oklch(0.428 0.011 68);
+
+  --color-ink: oklch(0.96 0.004 68);
+  --color-ink-2: oklch(0.80 0.008 68);
+  --color-ink-3: oklch(0.665 0.010 68);
+
+  /* The one signal colour, lifted onto a dark ground. */
+  --color-amber: oklch(0.79 0.145 68);
+  --color-amber-soft: oklch(0.30 0.06 68);
+  --color-amber-ink: oklch(0.16 0.02 68);
+
+  --color-ok: oklch(0.78 0.16 152);
+  --color-fail: oklch(0.72 0.19 27);
+  --color-info: oklch(0.78 0.13 232);
+
   --font-mono-house: ui-monospace, "SF Mono", "Cascadia Code", "Consolas", monospace;
   --font-sans-house: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --radius-brand: 2px;
+
+  --radius-brand: 10px;
+  --radius-control: 8px;
+
+  --ease-brand: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  --elev-1: 0 1px 2px -1px oklch(0.08 0.03 68 / 0.45), 0 4px 12px -4px oklch(0.08 0.03 68 / 0.40);
+  --elev-2: 0 2px 4px -2px oklch(0.08 0.03 68 / 0.50), 0 12px 32px -8px oklch(0.08 0.03 68 / 0.50);
+  --elev-3: 0 4px 8px -4px oklch(0.08 0.03 68 / 0.55), 0 28px 64px -12px oklch(0.08 0.03 68 / 0.62);
+  --edge-top: inset 0 1px 0 var(--color-edge);
+  --dur-fast: 140ms;
+  --dur-slow: 420ms;
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -26,6 +69,7 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans-house);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 code,
@@ -33,6 +77,19 @@ pre,
 kbd,
 .font-house-mono {
   font-family: var(--font-mono-house);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A single long path in inline code once pushed /rules to 422px on a 390px
+   viewport. Inline code wraps; block code scrolls inside its own box. */
+code {
+  overflow-wrap: anywhere;
+}
+pre {
+  overflow-x: auto;
+}
+pre code {
+  overflow-wrap: normal;
 }
 
 ::selection {
@@ -42,6 +99,12 @@ kbd,
 
 a {
   text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-paper), 0 0 0 4px var(--color-amber);
+  border-radius: var(--radius-control);
 }
 
 /*
@@ -64,6 +127,193 @@ a {
   }
   .demo-reduced-fallback {
     display: block;
+  }
+}
+
+@layer components {
+  /* --- depth ------------------------------------------------------------ */
+  .panel {
+    border-radius: var(--radius-brand);
+    background: var(--color-surface);
+    box-shadow: var(--edge-top), var(--elev-1);
+    transition:
+      box-shadow var(--dur-slow) var(--ease-brand),
+      transform var(--dur-slow) var(--ease-brand);
+  }
+  .panel-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--edge-top), var(--elev-2);
+  }
+  .panel-2 {
+    border-radius: var(--radius-brand);
+    background: var(--color-surface-2);
+    box-shadow: var(--edge-top), var(--elev-1);
+  }
+  .float {
+    border-radius: var(--radius-brand);
+    background: var(--color-surface);
+    box-shadow: var(--edge-top), var(--elev-3);
+  }
+  .edge-top {
+    box-shadow: var(--edge-top);
+  }
+
+  /* --- the ambient wash: one radial bloom, tinted by the signal hue ----- */
+  .ambient {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .ambient::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -30% -20% auto -20%;
+    height: 150%;
+    pointer-events: none;
+    background:
+      radial-gradient(52% 46% at 14% 3%, oklch(0.86 0.19 68 / 0.16), transparent 68%),
+      radial-gradient(44% 42% at 88% 2%, oklch(0.78 0.13 232 / 0.10), transparent 70%);
+  }
+
+  /* --- controls respond to being touched -------------------------------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 46px;
+    padding-inline: 1.15rem;
+    border-radius: var(--radius-control);
+    font-family: var(--font-sans-house);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    transition:
+      transform var(--dur-fast) var(--ease-brand),
+      box-shadow var(--dur-fast) var(--ease-brand),
+      background-color var(--dur-fast) var(--ease-brand),
+      color var(--dur-fast) var(--ease-brand);
+  }
+  .btn-primary {
+    background: var(--color-amber);
+    color: var(--color-amber-ink);
+    box-shadow: var(--elev-1);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--elev-2);
+    background: oklch(0.84 0.15 68);
+  }
+  .btn-ghost {
+    background: var(--color-surface-2);
+    color: var(--color-ink);
+    box-shadow: var(--edge-top), var(--elev-1);
+  }
+  .btn-ghost:hover {
+    transform: translateY(-2px);
+    background: var(--color-surface-3);
+    box-shadow: var(--edge-top), var(--elev-2);
+  }
+
+  /* --- structural bits reused across pages ------------------------------ */
+  .kicker {
+    font-family: var(--font-mono-house);
+    font-size: 0.72rem;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-amber);
+  }
+  .eyebrow-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono-house);
+    font-size: 0.75rem;
+    line-height: 1;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--color-amber);
+    padding: 0.5rem 0.75rem 0.5rem 0.6rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-amber) 12%, var(--color-surface));
+    box-shadow: var(--edge-top);
+  }
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--color-amber);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-amber) 22%, transparent);
+  }
+  .display-1 {
+    font-size: clamp(2.5rem, 1.45rem + 4.4vw, 4.15rem);
+    line-height: 0.99;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .display-2 {
+    font-size: clamp(1.75rem, 1.2rem + 2.1vw, 2.6rem);
+    line-height: 1.06;
+    font-weight: 600;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+  .readout-n {
+    display: block;
+    font-family: var(--font-mono-house);
+    font-size: clamp(2.4rem, 1.6rem + 3vw, 3.6rem);
+    line-height: 0.9;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* --- entrance --------------------------------------------------------- */
+  @keyframes chaff-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .rise {
+    animation: chaff-rise var(--dur-slow) var(--ease-brand) both;
+  }
+  .rise-1 {
+    animation-delay: 70ms;
+  }
+  .rise-2 {
+    animation-delay: 140ms;
+  }
+  .rise-3 {
+    animation-delay: 210ms;
+  }
+  .rise-4 {
+    animation-delay: 300ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .rise {
+    animation: none;
+  }
+  .btn:hover,
+  .panel-hover:hover {
+    transform: none;
   }
 }
 

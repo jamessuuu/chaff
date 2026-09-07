@@ -18,7 +18,7 @@ export default function DocsIndexPage(): React.JSX.Element {
     >
       <section>
         <h2 className="font-house-mono text-xs uppercase tracking-widest text-ink/60">Install</h2>
-        <pre className="mt-3 overflow-x-auto rounded-[var(--radius-brand)] border border-rule bg-white/60 p-4 font-house-mono text-sm leading-relaxed">
+        <pre className="mt-3 overflow-x-auto rounded-[var(--radius-brand)] border border-rule bg-surface-2 p-4 font-house-mono text-sm leading-relaxed">
           <code>{`git clone ${SITE.repoUrl}
 cd chaff
 pnpm install
@@ -98,7 +98,7 @@ pnpm --filter chaff build`}</code>
 
 function DocLink({ href, label, desc }: { href: string; label: string; desc: string }): React.JSX.Element {
   return (
-    <li className="border border-rule rounded-[var(--radius-brand)] bg-white/50 p-4">
+    <li className="border border-rule rounded-[var(--radius-brand)] bg-surface p-4">
       <Link href={href} prefetch={false} className="font-house-mono text-sm font-semibold hover:text-amber">
         {label} →
       </Link>

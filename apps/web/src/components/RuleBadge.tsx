@@ -17,8 +17,8 @@ export function EvidenceBadge({ evidence }: { evidence: RuleEvidence }): React.J
     evidence === "measured"
       ? "border-amber text-amber bg-amber-soft"
       : evidence === "structural"
-        ? "border-ink text-ink bg-white/60"
-        : "border-rule text-ink/60 bg-white/30";
+        ? "border-ink text-ink bg-surface-2"
+        : "border-rule text-ink/60 bg-surface";
   return (
     <span
       className={`inline-flex items-center rounded-[var(--radius-brand)] border px-2 py-0.5 font-house-mono text-xs ${color}`}

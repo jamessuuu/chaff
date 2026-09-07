@@ -142,7 +142,7 @@ export default function FailureModesPage(): React.JSX.Element {
       <section>
         <ul className="grid gap-4">
           {ROWS.map((r) => (
-            <li key={r.situation} className="border border-rule rounded-[var(--radius-brand)] bg-white/50 p-4">
+            <li key={r.situation} className="border border-rule rounded-[var(--radius-brand)] bg-surface p-4">
               <p className="font-house-mono text-sm font-semibold text-ink">{r.situation}</p>
               <p className="mt-2 text-sm leading-relaxed text-ink/80">{r.contract}</p>
             </li>

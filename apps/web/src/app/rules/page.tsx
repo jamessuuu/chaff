@@ -17,7 +17,7 @@ const measured = rules.filter((r) => r.evidence === "measured");
 
 function RuleRow({ rule }: { rule: (typeof rules)[number] }): React.JSX.Element {
   return (
-    <li className="border border-rule rounded-[var(--radius-brand)] bg-white/50 p-4">
+    <li className="border border-rule rounded-[var(--radius-brand)] bg-surface p-4">
       <div className="flex flex-wrap items-center gap-2">
         <Link href={`/rules/${rule.id}`} prefetch={false} className="font-house-mono text-sm font-semibold hover:text-amber">
           {rule.id}

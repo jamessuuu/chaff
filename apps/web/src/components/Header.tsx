@@ -7,29 +7,43 @@ import Link from "next/link";
  * emit the RSC payload files App Router prefetching wants, so on a plain
  * static host prefetch requests just 404 — full navigation on click still
  * works normally either way.
+ *
+ * Sticky, on the dusk substrate, with a hairline that separates it from the
+ * hero's ambient wash rather than sitting on top of nothing.
  */
 export function Header(): React.JSX.Element {
+  const link =
+    "inline-flex min-h-9 items-center rounded-[var(--radius-control)] px-2 sm:px-2.5 text-ink-2 transition-[color,background-color] duration-[var(--dur-fast)] ease-brand hover:bg-surface-2 hover:text-ink";
+
   return (
-    <header className="border-b border-rule">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-4 sm:py-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <Link href="/" prefetch={false} className="flex items-center gap-2 sm:gap-3 group shrink-0">
-          <Image src="/brand/glyph.svg" alt="chaff" width={28} height={28} priority />
-          <span className="font-house-mono text-lg tracking-tight group-hover:text-amber">chaff</span>
-        </Link>
-        <nav
-          aria-label="primary"
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-5 font-house-mono text-sm"
+    <header className="sticky top-0 z-40 border-b border-rule bg-paper/90">
+      <div className="mx-auto flex min-h-[60px] max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 sm:px-6">
+        <Link
+          href="/"
+          prefetch={false}
+          className="group flex min-h-10 shrink-0 items-center gap-2.5 rounded-[var(--radius-control)] pr-1"
         >
-          <Link href="/analyze" prefetch={false} className="hover:text-amber">
+          <Image src="/brand/glyph-inv.svg" alt="chaff" width={26} height={26} priority className="rounded-[5px]" />
+          <span className="font-house-mono text-[1.0625rem] tracking-tight transition-colors duration-[var(--dur-fast)] group-hover:text-amber">
+            chaff
+          </span>
+        </Link>
+
+        <span className="hidden rounded-full bg-surface-2 px-2 py-1.5 font-house-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-3 shadow-[var(--edge-top)] sm:inline-block">
+          v1.0.0-rc.1
+        </span>
+
+        <nav aria-label="primary" className="ml-auto flex items-center gap-0.5 font-house-mono text-[0.8125rem] sm:text-sm">
+          <Link href="/analyze" prefetch={false} className={link}>
             analyze
           </Link>
-          <Link href="/rules" prefetch={false} className="hover:text-amber">
+          <Link href="/rules" prefetch={false} className={link}>
             rules
           </Link>
-          <Link href="/case-study" prefetch={false} className="hover:text-amber">
+          <Link href="/case-study" prefetch={false} className={`${link} hidden sm:inline-flex`}>
             case study
           </Link>
-          <Link href="/docs" prefetch={false} className="hover:text-amber">
+          <Link href="/docs" prefetch={false} className={link}>
             docs
           </Link>
         </nav>
