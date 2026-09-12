@@ -9,6 +9,28 @@ import "./globals.css";
 const description = SITE.tagline;
 const TITLE = `${SITE.name}: deterministic static analysis for agent context files`;
 
+// Register R15/R17: the site declares its author as the Person entity agentjames
+// publishes (same @id), so engines can join the project sites to one entity.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE.name,
+  url: "https://chaff-xi.vercel.app",
+  description,
+  author: {
+    "@type": "Person",
+    "@id": "https://agentjames.vercel.app/#person",
+    name: SITE.authorName,
+    url: SITE.portfolioUrl,
+    sameAs: [
+      "https://www.linkedin.com/in/james-lorenz-santos-720776251/",
+      "https://github.com/jamessuuu",
+      "https://www.onlinejobs.ph/jobseekers/info/2766463",
+      "https://ph.jobstreet.com/profiles/jameslorenz-santos-SXdpKyGqdK",
+    ],
+  },
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://chaff-xi.vercel.app"),
   title: {
@@ -45,6 +67,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
     <html lang="en">
+      <head>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      </head>
       <body className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1 w-full">{children}</main>
